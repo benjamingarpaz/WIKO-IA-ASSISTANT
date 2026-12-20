@@ -51,15 +51,35 @@ class Iniciativa:
         self.ram_alta = 0
         self.cpu_alta = Counter()
         self.lock = threading.Lock()
+        self.eventos_recibidos = Counter()
+        self.ultima_actividad = None
+        self.ultimo_error = None
+        self.bus_conectado = False
+        self.monitor_conectado = False
 
     @property
     def nivel(self):
         if not self.a.gestor.activo("iniciativa"):
             return 0
-        return max(0, min(3, int(self.a.cfg.get("iniciativa_nivel", 1))))
+        return max(0, min(3, int(self.a.cfg.get("iniciativa_nivel", 2))))
 
     def _guardar(self):
         ARCHIVO.write_text(json.dumps(self.datos, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    def _registrar_actividad(self, origen):
+        self.eventos_recibidos[origen] += 1
+        self.ultima_actividad = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    def _proteger_evento(self, origen, funcion):
+        def ejecutar(*args, **kwargs):
+            self._registrar_actividad(origen)
+            try:
+                return funcion(*args, **kwargs)
+            except Exception as e:
+                self.ultimo_error = f"{origen}: {e}"
+                _log(f"iniciativa: error en evento {origen}: {e}")
+                return None
+        return ejecutar
 
     # ---------------------------------------------------------------- filtro común
     def _puede(self, tipo, clave, cada_s=3600):
@@ -90,7 +110,11 @@ class Iniciativa:
 
     def _avisar(self, tipo, titulo, texto, prioridad="normal"):
         self._anotar(tipo, texto)
-        self.a.notificador.notificar(titulo, texto, "avisos", prioridad)
+        try:
+            self.a.notificador.notificar(titulo, texto, "avisos", prioridad)
+        except Exception as e:
+            self.ultimo_error = f"notificaciones: {e}"
+            _log(f"iniciativa: no se pudo mostrar el aviso: {e}")
 
     def _proponer(self, tipo, pregunta, accion):
         """Nivel 3: deja la acción preparada y pregunta. Nivel 2: solo sugiere."""
@@ -106,12 +130,15 @@ class Iniciativa:
 
     # ---------------------------------------------------------------- fuentes
     def conectar(self, bus):
-        bus.suscribir("descarga_terminada", self.descarga)
-        bus.suscribir("app_abierta", self.app_abierta)
-        bus.suscribir("inicio", lambda *_a, **_k: threading.Timer(90, self.revision_diaria).start())
+        bus.suscribir("descarga_terminada", self._proteger_evento("descarga_terminada", self.descarga))
+        bus.suscribir("app_abierta", self._proteger_evento("app_abierta", self.app_abierta))
+        bus.suscribir("inicio", self._proteger_evento(
+            "inicio", lambda *_a, **_k: threading.Timer(90, self.revision_diaria).start()))
+        self.bus_conectado = True
 
     def muestra(self, m):
         """La llama el monitor con cada medida (cada 30 s): no añade comprobaciones nuevas."""
+        self._registrar_actividad("monitor")
         if self.nivel < 1:
             return
         if m.get("ram", 0) >= 90:
@@ -197,11 +224,12 @@ class Iniciativa:
     def app_abierta(self, _evento, nombre, **_):
         n = nombre.lower()
         lenguaje = next((v for k, v in IDES.items() if n == k or n.startswith(k)), "?")
-        if lenguaje == "?" or not self._puede("entorno", n, 4 * 3600):
+        if lenguaje == "?":
             return
         b = getattr(self.a, "buscador", None)
         proyectos = b.proyectos(lenguaje) if b else []
-        if not proyectos:
+        # No consumir el periodo de espera si todavía no hay proyectos indexados.
+        if not proyectos or not self._puede("entorno", n, 4 * 3600):
             return
         pr = proyectos[0]
         texto = f"Has abierto {nombre}. Tu proyecto más reciente es {pr['proyecto']}."
@@ -255,7 +283,25 @@ class Iniciativa:
         return mejores[0][1] if mejores else None
 
     def estado(self):
-        return {"nivel": self.nivel, "silenciados": [TIPOS[t][0] for t in self.datos["silenciados"] if t in TIPOS],
+        nivel_configurado = max(0, min(3, int(self.a.cfg.get("iniciativa_nivel", 2))))
+        activo = self.a.gestor.activo("iniciativa")
+        motivo = None
+        if not activo:
+            motivo = "El módulo Iniciativa está desactivado en el gestor de módulos."
+        elif nivel_configurado == 0:
+            motivo = "Nivel 0: iniciativa desactivada."
+        elif nivel_configurado == 1:
+            motivo = "Nivel 1: solo avisa de RAM/CPU altas; las sugerencias requieren nivel 2."
+        elif not self.bus_conectado:
+            motivo = "El bus de eventos no está conectado; no detectará descargas ni aplicaciones."
+        elif not self.monitor_conectado:
+            motivo = "El monitor del sistema no está conectado."
+        return {"activo": activo, "nivel": self.nivel, "nivel_configurado": nivel_configurado,
+                "motivo_si_no_actua": motivo, "bus_conectado": self.bus_conectado,
+                "monitor_conectado": self.monitor_conectado,
+                "eventos_recibidos": dict(self.eventos_recibidos),
+                "ultima_actividad": self.ultima_actividad, "ultimo_error": self.ultimo_error,
+                "silenciados": [TIPOS[t][0] for t in self.datos["silenciados"] if t in TIPOS],
                 "aprendizaje": {TIPOS[k][0]: v for k, v in self.datos["stats"].items() if k in TIPOS},
                 "historial": self.historial[-15:]}
 
