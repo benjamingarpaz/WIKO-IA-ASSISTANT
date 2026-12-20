@@ -36,10 +36,8 @@ class Asistente:
 class IniciativaTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        self.original = Iniciativa.__dict__["_guardar"]
         self.a = Asistente()
         self.i = Iniciativa(self.a)
-        self.i.datos_path = Path(self.tmp.name) / "iniciativa.json"
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -65,6 +63,12 @@ class IniciativaTests(unittest.TestCase):
         bus.handlers["app_abierta"]("app_abierta", nombre="chrome")
         self.assertEqual(self.i.eventos_recibidos["app_abierta"], 1)
         self.assertIsNotNone(self.i.ultima_actividad)
+
+    def test_no_consume_espera_si_no_hay_proyectos(self):
+        self.a.buscador = Mock()
+        self.a.buscador.proyectos.return_value = []
+        self.i.app_abierta("app_abierta", nombre="eclipse")
+        self.assertNotIn(("entorno", "eclipse"), self.i.recientes)
 
 
 if __name__ == "__main__":
