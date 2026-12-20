@@ -1429,8 +1429,13 @@ class Asistente:
         if self.bus:
             self.iniciativa.conectar(self.bus)
         if self.monitor:
-            self.monitor.al_medir = [self.iniciativa.muestra]
+            # Conserva cualquier consumidor previo del monitor y añade la iniciativa.
+            callbacks = list(getattr(self.monitor, "al_medir", []))
+            if self.iniciativa.muestra not in callbacks:
+                callbacks.append(self.iniciativa.muestra)
+            self.monitor.al_medir = callbacks
             self.monitor.al_top = self.iniciativa.cpu_procesos
+            self.iniciativa.monitor_conectado = True
 
     def arrancar_segundo_plano(self):
         """Lo que funciona por eventos se pone en marcha aquí (todo duerme hasta que Windows avisa)."""
