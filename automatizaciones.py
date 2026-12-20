@@ -76,6 +76,7 @@ class Planificador:
         self.en_marcha = set()
         self.parar = False
         self.hilo = None
+        self._suscrito = False
         try:
             self.items = json.loads(ARCHIVO.read_text(encoding="utf-8"))
         except Exception:
@@ -171,9 +172,10 @@ class Planificador:
             self._programar(a)
         self._guardar()
         bus = getattr(self.a, "bus", None)
-        if bus:
+        if bus and not self._suscrito:
             for ev in DISPARADORES[3:]:
                 bus.suscribir(ev, self._evento)
+            self._suscrito = True
         self.hilo = threading.Thread(target=self._bucle, daemon=True, name="automatizaciones")
         self.hilo.start()
 
