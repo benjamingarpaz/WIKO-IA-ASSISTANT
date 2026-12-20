@@ -5,6 +5,7 @@ así el cerebro puede usar uno u otro sin cambiar nada más."""
 import json
 import re
 import time
+import threading
 
 import requests
 
@@ -24,17 +25,21 @@ class Ollama:
         self.url = cfg.get("ollama_url", URL).rstrip("/")
         self._modelos = None
         self._visto = 0
+        self._lock = threading.RLock()
 
     def modelos(self):
-        if self._modelos is not None and time.time() - self._visto < 120:
-            return self._modelos
-        try:
-            r = requests.get(self.url + "/api/tags", timeout=1.5)
-            self._modelos = [m["name"] for m in r.json().get("models", [])]
-        except Exception:
-            self._modelos = []
-        self._visto = time.time()
-        return self._modelos
+        # Una sola consulta de catálogo por ventana de caché, incluso con varios agentes.
+        with self._lock:
+            if self._modelos is not None and time.time() - self._visto < 120:
+                return list(self._modelos)
+            try:
+                r = requests.get(self.url + "/api/tags", timeout=1.5)
+                r.raise_for_status()
+                self._modelos = [m["name"] for m in r.json().get("models", [])]
+            except Exception:
+                self._modelos = []
+            self._visto = time.time()
+            return list(self._modelos)
 
     @property
     def listo(self):
