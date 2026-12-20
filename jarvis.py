@@ -1500,6 +1500,9 @@ class Asistente:
                 self.automatizaciones.detener()
         elif mid == "buscador" and self.buscador:
             (self.buscador.pausa.clear if activo else self.buscador.pausa.set)()
+        elif mid == "iniciativa" and self.iniciativa and activo:
+            # Si se activa en caliente, no esperar al siguiente reinicio para revisar pendientes.
+            threading.Thread(target=self.iniciativa.revision_diaria, daemon=True).start()
         self.gestor.marcar(mid, "activo" if activo else "desactivado")
 
     def aplicar_modo(self, modo, aj):
