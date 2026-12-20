@@ -273,6 +273,13 @@ class Cerebro:
             memoria = "Órdenes que te ha enseñado: " + "; ".join(f"'{k}' = {', '.join(v)}" for k, v in list(aprendido.items())[:15]) + "."
         try:
             ultimo_mensaje = self.historial[-1].get("parts", [{}])[0].get("text", "") if self.historial else ""
+            # Sincroniza solo los recuerdos JSON relevantes, manteniendo compatibilidad con el sistema anterior.
+            equivalencias = {"preferencia": "personal", "proyecto": "proyecto", "decision": "semantica",
+                             "persona": "personal", "tarea": "procedimental", "dato": "semantica"}
+            for recuerdo in self.recuerdos.buscar(ultimo_mensaje, maximo=6):
+                self.memoria_inteligente.guardar(recuerdo["texto"],
+                    tipo=equivalencias.get(recuerdo.get("categoria"), "semantica"),
+                    importancia=4, origen="recuerdos_json")
             contexto = self.memoria_inteligente.contexto(ultimo_mensaje, limite=6, max_caracteres=1800)
             if contexto:
                 memoria += ("\\n" if memoria else "") + "MEMORIA INTELIGENTE RELEVANTE (usar solo si ayuda):\\n" + contexto
