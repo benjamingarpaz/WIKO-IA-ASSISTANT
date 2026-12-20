@@ -367,6 +367,60 @@ def apuntes_sin_pdf_unico():
 
 
 @prueba
+def memoria_escrituras_concurrentes():
+    from memoria import Recuerdos
+
+    ruta = TMP / "recuerdos_concurrentes.json"
+    m = Recuerdos(ruta)
+    hilos = [threading.Thread(target=m.recordar, args=(f"recuerdo concurrente {i}",)) for i in range(20)]
+    for h in hilos:
+        h.start()
+    for h in hilos:
+        h.join(timeout=3)
+    datos = json.loads(ruta.read_text(encoding="utf-8"))
+    assert len(datos) == 20 and len({r["id"] for r in datos}) == 20
+
+
+@prueba
+def ollama_cache_no_expuesta():
+    from ia_local import Ollama
+
+    o = Ollama({})
+    o._modelos, o._visto = ["qwen3:latest"], time.time()
+    copia = o.modelos()
+    copia.append("modelo_falso")
+    assert o.modelos() == ["qwen3:latest"]
+
+
+@prueba
+def automatizaciones_no_duplica_ejecuciones():
+    from automatizaciones import Planificador
+
+    p = Planificador.__new__(Planificador)
+    p.lock = threading.RLock()
+    p.cond = threading.Condition(p.lock)
+    p.en_marcha = set()
+    p.a = types.SimpleNamespace(modos=types.SimpleNamespace(actual="normal"))
+    puerta = threading.Event()
+    a = {"id": 987654, "nombre": "Prueba", "prioridad": "normal", "condiciones": {}, "historial": []}
+
+    def correr(item, motivo, datos):
+        try:
+            puerta.wait(2)
+        finally:
+            with p.lock:
+                p.en_marcha.discard(item["id"])
+
+    p._correr = correr
+    try:
+        primero = p._lanzar(a, "prueba")
+        segundo = p._lanzar(a, "prueba")
+        assert "lanzada" in primero and "omitida" in segundo
+    finally:
+        puerta.set()
+
+
+@prueba
 def spotify_artista_en_otro_campo():
     cb, dichos = _cerebro()
     vistos = []
