@@ -282,7 +282,7 @@ class Cerebro:
                     importancia=4, origen="recuerdos_json")
             contexto = self.memoria_inteligente.contexto(ultimo_mensaje, limite=6, max_caracteres=1800)
             if contexto:
-                memoria += ("\\n" if memoria else "") + "MEMORIA INTELIGENTE RELEVANTE (usar solo si ayuda):\\n" + contexto
+                memoria += ("\n" if memoria else "") + "MEMORIA INTELIGENTE RELEVANTE (usar solo si ayuda):\n" + contexto
         except Exception as e:
             _log(f"memoria inteligente: fallo al recuperar contexto ({e})")
         return SISTEMA.format(
