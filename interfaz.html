@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Wiko</title>
+<style>
+:root{
+  --bg:#04070d; --bg2:#070d17; --panel:rgba(12,22,38,.72); --panel2:rgba(16,30,52,.8); --linea:rgba(64,170,230,.22);
+  --txt:#d9e8f6; --dim:#7890ab; --acento:#2fd4ff; --acento2:#0a8fc4; --verde:#3ee08f; --ambar:#ffb547; --rojo:#ff5b6b;
+  --glow:.7; --zoom:1;
+}
+body.tema-ambar{--acento:#ffbf47;--acento2:#c47a0a;--linea:rgba(230,160,64,.22)}
+body.tema-verde{--acento:#45f0a0;--acento2:#0ca064;--linea:rgba(64,230,150,.22)}
+body.tema-violeta{--acento:#b58cff;--acento2:#6e3fd6;--linea:rgba(160,110,255,.24)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% -20%,#0b1a2e 0,var(--bg) 60%);color:var(--txt);
+  font:14px/1.45 "Segoe UI",system-ui,sans-serif;overflow:hidden}
+body{display:flex;flex-direction:column;zoom:var(--zoom)}
+button,select,input,textarea{font:inherit;color:var(--txt)}
+button{background:var(--panel2);border:1px solid var(--linea);border-radius:9px;padding:6px 10px;cursor:pointer;transition:border-color .15s,background .15s}
+button:hover{border-color:var(--acento2)}
+button.prim{background:linear-gradient(180deg,var(--acento2),#0a5f86);border-color:var(--acento2);color:#fff}
+button.peligro{background:#3a1218;border-color:#7a2531;color:#ffd5da}
+button.icono{width:34px;height:34px;padding:0;display:grid;place-items:center}
+select,input[type=text],input[type=time],input[type=password],textarea{background:rgba(4,10,20,.8);border:1px solid var(--linea);border-radius:8px;padding:6px 8px;outline:none}
+select:focus,input:focus,textarea:focus{border-color:var(--acento2)}
+input[type=range]{accent-color:var(--acento);width:140px}
+.interruptor{appearance:none;width:38px;height:21px;border-radius:11px;background:#22304a;position:relative;cursor:pointer;flex:none;margin:0}
+.interruptor::after{content:"";position:absolute;top:3px;left:3px;width:15px;height:15px;border-radius:50%;background:#9fb0c8;transition:.15s}
+.interruptor:checked{background:var(--acento2)} .interruptor:checked::after{left:20px;background:#fff}
+::-webkit-scrollbar{width:8px;height:8px} ::-webkit-scrollbar-thumb{background:#1c2b42;border-radius:8px}
+
+/* ---------- barra superior ---------- */
+#barra{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--linea);background:linear-gradient(180deg,rgba(10,20,36,.9),rgba(6,12,22,.85))}
+#marca{display:flex;align-items:center;gap:10px;min-width:0}
+#marca b{letter-spacing:.32em;font-size:14px;color:var(--acento);text-shadow:0 0 calc(12px*var(--glow)) var(--acento)}
+.chips{display:flex;gap:6px;flex:1;min-width:0;overflow:hidden}
+.chip{font-size:11px;padding:3px 8px;border-radius:20px;border:1px solid var(--linea);color:var(--dim);white-space:nowrap;background:rgba(4,10,20,.6)}
+.chip i{font-style:normal;color:var(--txt)}
+.chip.ok i{color:var(--verde)} .chip.mal i{color:var(--rojo)} .chip.aviso i{color:var(--ambar)}
+#bParada{background:#4a0f18;border-color:#a3263a;color:#ffd5da;font-weight:600}
+#bParada:hover{background:#6a1422}
+#campana{position:relative} #campana span{position:absolute;top:-4px;right:-4px;background:var(--rojo);color:#fff;font-size:10px;border-radius:9px;padding:0 5px;display:none}
+
+/* ---------- estructura ---------- */
+#cuerpo{flex:1;display:flex;min-height:0}
+nav{width:178px;flex:none;border-right:1px solid var(--linea);padding:10px 8px;display:flex;flex-direction:column;gap:3px;background:rgba(5,10,19,.6)}
+nav{overflow-y:auto}
+nav a{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:10px;color:var(--dim);cursor:pointer;text-decoration:none;user-select:none}
+nav a .ic{width:20px;text-align:center;font-size:15px}
+nav a:hover{background:rgba(47,212,255,.06);color:var(--txt)}
+nav a.activo{background:linear-gradient(90deg,rgba(47,212,255,.16),transparent);color:var(--acento);box-shadow:inset 2px 0 0 var(--acento)}
+nav .sep{flex:1}
+main{flex:1;min-width:0;position:relative;overflow:hidden}
+.pagina{position:absolute;inset:0;overflow-y:auto;padding:14px 16px;display:none}
+.pagina.activa{display:block}
+#p-inicio.activa{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:14px;overflow:hidden}
+h2{margin:0 0 12px;font-size:13px;letter-spacing:.18em;color:var(--dim);font-weight:600}
+h3{margin:14px 0 6px;font-size:12px;letter-spacing:.12em;color:var(--acento);font-weight:600}
+.tarjeta{background:var(--panel);border:1px solid var(--linea);border-radius:14px;padding:12px;backdrop-filter:blur(6px);
+  box-shadow:0 0 calc(24px*var(--glow)) rgba(47,212,255,.05),inset 0 1px 0 rgba(255,255,255,.03)}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.fila{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid rgba(64,170,230,.1)}
+.fila:last-child{border:0} .fila small{display:block;color:var(--dim);font-size:11px}
+.fila.botones{flex-wrap:wrap;justify-content:flex-start;gap:6px} .fila button{white-space:nowrap}
+.dim{color:var(--dim)} .ok{color:var(--verde)} .mal{color:var(--rojo)} .aviso{color:var(--ambar)}
+.vacio{margin:auto;text-align:center;color:var(--dim);font-size:13px;padding:30px}
+
+/* ---------- inicio: núcleo + chat ---------- */
+#centro{display:flex;flex-direction:column;min-height:0;gap:10px}
+#nucleoZona{display:flex;align-items:center;gap:18px;padding:6px 4px}
+#nucleo{width:136px;height:136px;flex:none;position:relative}
+#nucleo svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.anillo{transform-origin:68px 68px}
+body.animado .a1{animation:gira 14s linear infinite} body.animado .a2{animation:gira 9s linear infinite reverse}
+body.animado .a3{animation:gira 22s linear infinite}
+body.animado.pensando .a2{animation-duration:2s} body.animado.pensando .a1{animation-duration:4s}
+@keyframes gira{to{transform:rotate(360deg)}}
+#corazon{transition:r .15s,fill .3s}
+body.pausado #nucleo,body.juego #nucleo{filter:grayscale(.85) brightness(.6)}
+#estadoGrande{font-size:20px;font-weight:300;letter-spacing:.04em}
+#estadoGrande small{display:block;font-size:12px;color:var(--dim);letter-spacing:0;margin-top:2px}
+#onda{width:100%;height:46px;display:block;margin-top:6px}
+#chat{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding:4px 4px 4px 0;min-height:0}
+.msg{max-width:84%;padding:7px 11px;border-radius:13px;position:relative;white-space:pre-wrap;word-wrap:break-word}
+.usuario{align-self:flex-end;background:rgba(18,56,88,.8);border:1px solid rgba(47,150,220,.4);border-bottom-right-radius:4px}
+.wiko{align-self:flex-start;background:var(--panel2);border:1px solid var(--linea);border-bottom-left-radius:4px}
+.wiko.ding{color:var(--dim);font-size:12px;padding:4px 10px}
+.sistema,.agente{align-self:center;max-width:94%;color:var(--dim);font-size:12px;border:1px dashed var(--linea);font-family:Consolas,monospace;background:transparent}
+.hora{display:block;font-size:10px;color:var(--dim);margin-top:2px}
+.acciones{position:absolute;top:-10px;left:-8px;display:none;gap:4px} .usuario:hover .acciones{display:flex}
+.acciones button{padding:1px 6px;font-size:11px;border-radius:6px}
+#entradaZona{display:flex;gap:8px;align-items:flex-end}
+#entrada{flex:1;resize:none;max-height:120px;min-height:40px;padding:10px 12px;border-radius:12px}
+#bHablar{width:42px;height:42px;border-radius:50%;font-size:17px}
+body.escuchando #bHablar{box-shadow:0 0 0 2px var(--acento),0 0 calc(18px*var(--glow)) var(--acento)}
+#lateral{display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto}
+.lista-mini{display:flex;flex-direction:column;gap:4px;font-size:12px;max-height:190px;overflow-y:auto}
+.lista-mini div{display:flex;gap:6px} .lista-mini .h{color:var(--dim);font-family:Consolas,monospace;font-size:11px;flex:none}
+.rapidos{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.rapidos label{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;padding:6px 8px;border:1px solid var(--linea);border-radius:9px;background:rgba(4,10,20,.5)}
+
+/* ---------- avisos, agente, notificaciones ---------- */
+#aviso{display:none;margin:10px 12px 0;padding:12px;border:1px solid #6b5420;background:#1d1708;border-radius:12px;font-size:13px}
+#aviso input{width:100%;margin:8px 0}
+#agente{display:none;margin:8px 12px 0;padding:8px 10px;border:1px solid #284a63;background:#0c1b28;border-radius:10px;font-size:13px;align-items:center;gap:8px}
+#agente span{flex:1}
+#toasts{position:fixed;top:56px;right:12px;display:flex;flex-direction:column;gap:8px;z-index:20;width:300px;pointer-events:none}
+.toast{pointer-events:auto;background:rgba(8,18,32,.95);border:1px solid var(--linea);border-left:3px solid var(--acento);border-radius:10px;padding:9px 11px;font-size:12px;box-shadow:0 10px 30px #000a}
+.toast b{display:block;font-size:13px} .toast.alta,.toast.urgente{border-left-color:var(--rojo)} .toast.seguridad{border-left-color:var(--ambar)}
+body.animado .toast{animation:entra .2s ease-out} @keyframes entra{from{opacity:0;transform:translateX(12px)}}
+#cajonNotif{display:none;position:fixed;top:52px;right:12px;width:330px;max-height:60vh;overflow-y:auto;z-index:19;padding:10px}
+
+/* ---------- listas de páginas ---------- */
+.item{display:flex;gap:8px;align-items:flex-start;padding:8px;border:1px solid var(--linea);border-radius:10px;background:rgba(4,10,20,.45);margin-bottom:6px}
+.item .cuerpo{flex:1;min-width:0} .item .meta{font-size:11px;color:var(--dim)}
+.etq{font-size:10px;text-transform:uppercase;letter-spacing:.06em;padding:2px 6px;border-radius:6px;border:1px solid var(--linea);color:var(--acento);white-space:nowrap}
+.etq.hecha,.etq.conectada,.etq.activo,.etq.listo,.etq.disponible{color:var(--verde)} .etq.error,.etq.cancelada{color:var(--rojo)}
+.etq.pausada,.etq.sin-conectar{color:var(--ambar)} .etq.desactivado,.etq.desactivada,.etq.inactivo{color:var(--dim)}
+.rec.hecha .rtxt{text-decoration:line-through;color:var(--dim)}
+.rtxt{flex:1;outline:none;padding:2px 4px;border-radius:6px;white-space:pre-wrap} .rtxt:focus{background:rgba(0,0,0,.4);box-shadow:0 0 0 1px var(--acento2)}
+.modo{cursor:pointer;transition:border-color .15s} .modo:hover{border-color:var(--acento2)}
+.modo.activo{border-color:var(--acento);box-shadow:0 0 calc(18px*var(--glow)) rgba(47,212,255,.18)}
+.modo .ico{font-size:22px;color:var(--acento);float:right}
+.medidor{height:6px;border-radius:4px;background:#13213a;overflow:hidden;margin-top:4px} .medidor i{display:block;height:100%;background:linear-gradient(90deg,var(--acento2),var(--acento));transition:width .4s}
+.big{font-size:22px;font-weight:300} table{width:100%;border-collapse:collapse;font-size:12px} td,th{padding:5px 6px;border-bottom:1px solid rgba(64,170,230,.1);text-align:left;vertical-align:top} th{color:var(--dim);font-weight:500}
+
+.cab{display:flex;align-items:center;gap:10px;margin-bottom:12px} .cab h2{margin:0;flex:1}
+.punto{width:8px;height:8px;border-radius:50%;background:#2a3a55;display:inline-block}
+.punto.vivo{background:var(--verde);box-shadow:0 0 8px var(--verde)} body.animado .punto.vivo{animation:late 1.2s ease-in-out infinite}
+.mini{font-size:11px;padding:3px 8px} .fila-form{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.fila-form input[type=text],.fila-form select{flex:1;min-width:120px}
+pre.codigo{background:rgba(0,0,0,.35);border:1px solid var(--linea);border-radius:8px;padding:6px 8px;font:12px Consolas,monospace;white-space:pre-wrap;max-height:140px;overflow:auto;margin:4px 0}
+textarea.json{width:100%;min-height:140px;font:12px Consolas,monospace;border-radius:8px}
+.ag{border:1px solid var(--linea);border-radius:12px;padding:10px;background:rgba(4,10,20,.45)} .ag .ico{font-size:20px;color:var(--acento);float:right}
+.ag.trabajando{border-color:var(--verde);box-shadow:0 0 12px rgba(62,224,143,.2)}
+/* ---------- modo compacto y pantallas estrechas ---------- */
+body.compacto nav,body.compacto #lateral,body.compacto .chips,body.compacto #bParada span,body.compacto #bCompleta{display:none}
+#bParada{white-space:nowrap}
+body.compacto #p-inicio.activa{grid-template-columns:1fr}
+body.compacto #nucleo{width:96px;height:96px}
+@media (max-width:820px){ nav{width:52px} nav a span{display:none} #p-inicio.activa{grid-template-columns:1fr} #lateral{display:none} }
+body:not(.animado) *{animation:none!important;transition:none!important}
+</style>
+</head>
+<body class="animado">
+<div id="barra">
+  <div id="marca"><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="9" fill="none" stroke="var(--acento)" stroke-width="1.5"/><circle cx="11" cy="11" r="3.5" fill="var(--acento)"/></svg><b id="nombre">WIKO</b></div>
+  <div class="chips">
+    <span class="chip" id="cMicro">MICRO <i>—</i></span><span class="chip" id="cRed">RED <i>—</i></span>
+    <span class="chip" id="cModelo">IA <i>—</i></span><span class="chip" id="cModo">MODO <i>—</i></span><span class="chip" id="cTareas">TAREAS <i>0</i></span>
+  </div>
+  <button class="icono" id="bMudo" title="Silenciar mi voz al instante">🔊</button>
+  <button class="icono" id="campana" title="Notificaciones">🔔<span id="nNotif">0</span></button>
+  <button class="icono" id="bCompacto" title="Modo compacto">▭</button>
+  <button class="icono" id="bCompleta" title="Pantalla completa">⛶</button>
+  <button class="icono" id="bMin" title="Minimizar">–</button>
+  <button id="bParada" title="Parada de emergencia (Ctrl+Alt+Q): voz, control del ordenador, tareas y supervisión">⛔ <span>PARAR</span></button>
+</div>
+<div id="aviso">
+  <b>Activa el cerebro de Gemini</b> para que te entienda hables como hables (o instala Ollama para un modelo local).<br>
+  1) Crea una clave gratis en Google AI Studio · 2) Pégala aquí (se guarda cifrada en tu PC):
+  <input type="password" id="clave" placeholder="Pega aquí tu clave de Gemini" autocomplete="off">
+  <button class="prim" id="bGuardarClave">Guardar clave</button> <button id="bAbrirStudio">Abrir Google AI Studio</button> <button id="bCerrarAviso">Ahora no</button>
+</div>
+<div id="agente"><span id="agenteTxt">Wiko está usando el ordenador…</span><button class="peligro" id="bParar">■ Parar</button></div>
+
+<div id="cuerpo">
+<nav id="menu">
+  <a data-p="inicio" class="activo"><span class="ic">◉</span><span>Inicio</span></a>
+  <a data-p="conversaciones"><span class="ic">💬</span><span>Conversaciones</span></a>
+  <a data-p="agentes"><span class="ic">◎</span><span>Equipo de agentes</span></a>
+  <a data-p="automatizaciones"><span class="ic">⟳</span><span>Automatizaciones</span></a>
+  <a data-p="habilidades"><span class="ic">🧩</span><span>Habilidades</span></a>
+  <a data-p="iniciativa"><span class="ic">💡</span><span>Iniciativa</span></a>
+  <a data-p="portapapeles"><span class="ic">📋</span><span>Portapapeles</span></a>
+  <a data-p="buscador"><span class="ic">🔎</span><span>Buscador</span></a>
+  <a data-p="memoria"><span class="ic">🧠</span><span>Memoria</span></a>
+  <a data-p="integraciones"><span class="ic">🔗</span><span>Integraciones</span></a>
+  <a data-p="modos"><span class="ic">◈</span><span>Modos</span></a>
+  <a data-p="monitor"><span class="ic">📈</span><span>Monitor</span></a>
+  <a data-p="config"><span class="ic">⚙</span><span>Configuración</span></a>
+  <div class="sep"></div>
+  <a id="bOcultar" title="Oculta el panel y deja de dibujar; vuelve desde el icono junto al reloj"><span class="ic">⏻</span><span>Ocultar panel</span></a>
+</nav>
+<main>
+  <!-- INICIO -->
+  <section class="pagina activa" id="p-inicio">
+    <div id="centro">
+      <div id="nucleoZona">
+        <div id="nucleo"><svg viewBox="0 0 136 136">
+          <defs><radialGradient id="gC"><stop offset="0" stop-color="#e8fbff"/><stop offset=".45" stop-color="var(--acento)"/><stop offset="1" stop-color="var(--acento2)" stop-opacity=".2"/></radialGradient></defs>
+          <circle cx="68" cy="68" r="64" fill="none" stroke="var(--linea)" stroke-width="1"/>
+          <g class="anillo a3"><circle cx="68" cy="68" r="58" fill="none" stroke="var(--acento)" stroke-opacity=".35" stroke-width="1" stroke-dasharray="2 6"/></g>
+          <g class="anillo a1"><circle cx="68" cy="68" r="50" fill="none" stroke="var(--acento)" stroke-width="2.2" stroke-dasharray="70 40 20 40" stroke-linecap="round" opacity=".85"/></g>
+          <g class="anillo a2"><circle cx="68" cy="68" r="40" fill="none" stroke="var(--acento2)" stroke-width="5" stroke-dasharray="14 9" opacity=".7"/></g>
+          <circle id="corazon" cx="68" cy="68" r="20" fill="url(#gC)" style="filter:drop-shadow(0 0 calc(14px*var(--glow)) var(--acento))"/>
+        </svg></div>
+        <div style="flex:1;min-width:0">
+          <div id="estadoGrande">Iniciando…<small id="estadoSub">Di «Wiko» o pulsa 🎤</small></div>
+          <canvas id="onda" height="46"></canvas>
+        </div>
+      </div>
+      <div id="chat"><div class="vacio" id="vacio">Di <b>“Wiko”</b> o pulsa 🎤 para hablar. También puedes escribir abajo.<br>Si te entiende mal, pasa el ratón por tu mensaje y pulsa <b>✎</b>.</div></div>
+      <div id="entradaZona">
+        <textarea id="entrada" rows="1" placeholder="Escribe o corrige una orden…"></textarea>
+        <button class="prim" id="bEnviar" style="height:42px">➤</button>
+        <button class="icono" id="bPausa" title="Pausar / reanudar la escucha (cierra el micrófono)" style="width:42px;height:42px">⏸</button>
+        <button class="prim" id="bHablar" title="Hablar ahora (Ctrl+Alt+W)">🎤</button>
+      </div>
+    </div>
+    <div id="lateral">
+      <div class="tarjeta"><h2>ACCESO RÁPIDO</h2><div class="rapidos" id="rapidos"></div></div>
+      <div class="tarjeta"><h2>TAREAS EN CURSO</h2><div class="lista-mini" id="miniTareas"><span class="dim">Ninguna</span></div></div>
+      <div class="tarjeta" style="flex:1"><h2>ACCIONES RECIENTES</h2><div class="lista-mini" id="miniAcciones" style="max-height:none"><span class="dim">Aún nada</span></div></div>
+    </div>
+  </section>
+
+  <!-- CONVERSACIONES -->
+  <section class="pagina" id="p-conversaciones">
+    <h2>CONVERSACIONES</h2>
+    <div style="display:flex;gap:8px;margin-bottom:10px"><input type="text" id="convBuscar" placeholder="Buscar en lo que le has dicho a Wiko…" style="flex:1"><button id="bConvBuscar">Buscar</button></div>
+    <div id="convLista"></div>
+  </section>
+
+  <!-- EQUIPO DE AGENTES (y tareas autónomas) -->
+  <section class="pagina" id="p-agentes">
+    <div class="cab" data-mod="agentes"></div>
+    <div class="rejilla" id="listaAgentes" style="margin-bottom:10px"></div>
+    <div class="tarjeta" style="margin-bottom:10px">
+      <h3 style="margin-top:0">NUEVO ENCARGO</h3>
+      <div class="fila-form"><input type="text" id="tObjetivo" placeholder="p. ej. Revisa mi proyecto Java y explícame por qué falla el test">
+        <select id="tTipo"><option value="equipo">Equipo de agentes</option><option value="investigacion">Investigación con informe</option><option value="general">Tarea en el ordenador</option></select>
+        <button class="prim" id="bLanzar">Lanzar</button></div>
+      <div class="fila-form" id="eligeAgentes"></div>
+      <small class="dim">Si no eliges, lo hace el asistente. Un solo agente cuando basta; con varios colaboran en cadena y Wiko revisa y une los resultados. Corre en segundo plano con prioridad baja.</small>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center"><h3>TAREAS</h3><button id="bCancelarTodas" class="peligro mini">Cancelar todas</button></div>
+    <div id="listaTareas"></div>
+  </section>
+
+  <!-- AUTOMATIZACIONES PROGRAMADAS -->
+  <section class="pagina" id="p-automatizaciones">
+    <div class="cab" data-mod="automatizaciones"></div>
+    <div class="tarjeta" style="margin-bottom:10px">
+      <h3 style="margin-top:0" id="auTitulo">NUEVA AUTOMATIZACIÓN</h3>
+      <div class="fila-form"><input type="text" id="auNombre" placeholder="Nombre (p. ej. Copia de proyectos)">
+        <select id="auDisp"><option value="hora">A una hora</option><option value="fecha">En una fecha</option><option value="intervalo">Cada X minutos</option>
+          <option value="inicio">Al iniciar Wiko/Windows</option><option value="app_abierta">Al abrir un programa</option><option value="app_cerrada">Al cerrar un programa</option>
+          <option value="descarga_terminada">Al terminar una descarga</option><option value="archivo_nuevo">Al aparecer un archivo</option>
+          <option value="tarea_terminada">Al terminar una tarea</option><option value="modo">Al cambiar de modo</option><option value="bateria">Al cambiar la batería</option></select>
+        <input type="text" id="auValor" placeholder="09:00 · 2027-01-15 10:00 · programa · carpeta · modo"></div>
+      <div class="fila-form" id="auDias"></div>
+      <div class="fila-form"><input type="text" id="auOrden" placeholder="Qué hacer, como se lo dirías a Wiko (o elige una habilidad)">
+        <select id="auHab"><option value="">— o una habilidad —</option></select>
+        <label class="dim" style="font-size:12px"><input type="checkbox" id="auEsencial"> también en modo gaming</label>
+        <button class="prim" id="bAuGuardar">Guardar</button><button id="bAuCancelar" style="display:none">Cancelar edición</button></div>
+    </div>
+    <div id="listaAutos"></div>
+    <h3>RECORDATORIOS Y TEMPORIZADORES</h3><div id="listaRec"></div>
+    <h3>ÓRDENES QUE LE HAS ENSEÑADO</h3><div id="listaAprendidas"></div>
+  </section>
+
+  <!-- HABILIDADES -->
+  <section class="pagina" id="p-habilidades">
+    <div class="cab" data-mod="habilidades"></div>
+    <div class="tarjeta" style="margin-bottom:10px">
+      <div class="fila-form"><input type="text" id="habNueva" placeholder="Enséñale algo: p. ej. organizar mis descargas por tipo"><button class="prim" id="bHabCrear">Aprender</button>
+        <button id="bHabImportar">Importar…</button></div>
+      <small class="dim">Wiko diseña la habilidad con sus propias herramientas, la prueba en seco y te la enseña antes de guardarla. Nunca ejecuta código nuevo ni amplía sus permisos.</small>
+    </div>
+    <div id="listaHab"></div>
+  </section>
+
+  <!-- INICIATIVA -->
+  <section class="pagina" id="p-iniciativa">
+    <div class="cab" data-mod="iniciativa"></div>
+    <div class="rejilla" id="nivelesIni" style="margin-bottom:10px"></div>
+    <div class="tarjeta" style="margin-bottom:10px"><h3 style="margin-top:0">LO QUE HA APRENDIDO</h3><div id="iniAprendido" class="meta"></div>
+      <button id="bIniReset" class="mini" style="margin-top:8px">Olvidar lo aprendido</button></div>
+    <h3>HISTORIAL</h3><div id="iniHistorial" class="lista-mini" style="max-height:none"></div>
+  </section>
+
+  <!-- PORTAPAPELES -->
+  <section class="pagina" id="p-portapapeles">
+    <div class="cab" data-mod="portapapeles"></div>
+    <div class="fila-form"><input type="text" id="ppBuscar" placeholder="Buscar en lo que has copiado…">
+      <select id="ppCat"><option value="">Todo</option><option>enlace</option><option>código</option><option>texto</option><option>correo</option><option>teléfono</option><option>ruta</option><option>número</option></select>
+      <label class="dim" style="font-size:12px"><input type="checkbox" id="ppFav"> solo favoritos</label></div>
+    <div id="ppInfo" class="meta" style="margin-bottom:6px"></div>
+    <div id="ppLista"></div>
+    <div class="tarjeta" style="margin-top:10px"><h3 style="margin-top:0">PRIVACIDAD</h3>
+      <div class="fila"><div>Elementos que guarda</div><input type="range" min="20" max="500" step="10" id="ppMax"><span id="vPpMax" class="dim"></span></div>
+      <div class="fila"><div>Apps que ignora<small>Separadas por comas</small></div><input type="text" id="ppExcl" style="flex:1;margin-left:10px"></div>
+      <div class="fila"><small class="dim">Nunca guarda contraseñas, tarjetas, IBAN, DNI, claves ni lo que los gestores de contraseñas marcan como privado.</small>
+        <button class="peligro mini" id="bPpBorrar">Borrar todo</button></div></div>
+  </section>
+
+  <!-- BUSCADOR -->
+  <section class="pagina" id="p-buscador">
+    <div class="cab" data-mod="buscador"></div>
+    <div class="fila-form"><input type="text" id="bsQ" placeholder="Nombre o contenido (p. ej. G6PD, informe, álgebra)…">
+      <select id="bsTipo"><option value="">Cualquier tipo</option><option value="pdf">PDF</option><option value="word">Word</option><option value="excel">Excel</option>
+        <option value="presentacion">Presentaciones</option><option value="imagen">Imágenes</option><option value="video">Vídeos</option><option value="codigo">Código</option><option value="texto">Texto</option></select>
+      <select id="bsDias"><option value="">Cualquier fecha</option><option value="1">Hoy</option><option value="7">Última semana</option><option value="31">Último mes</option><option value="365">Último año</option></select>
+      <button class="prim" id="bBsBuscar">Buscar</button></div>
+    <div id="bsLista"></div>
+    <div class="tarjeta" style="margin-top:10px"><h3 style="margin-top:0">ÍNDICE</h3><div id="bsInfo" class="meta"></div>
+      <div class="fila-form" style="margin-top:8px"><button class="mini" id="bBsReindex">Actualizar ahora</button><button class="peligro mini" id="bBsBorrar">Borrar índice</button></div>
+      <small class="dim">Solo indexa tus carpetas autorizadas, se actualiza cuando Windows avisa de cambios (nunca en bucle) y se pausa jugando.</small></div>
+  </section>
+
+  <!-- MEMORIA -->
+  <section class="pagina" id="p-memoria">
+    <h2>LO QUE WIKO RECUERDA</h2>
+    <div style="display:flex;gap:6px;margin-bottom:10px"><select id="memCat"><option>preferencia</option><option>proyecto</option><option>tarea</option><option>decision</option><option>persona</option><option selected>dato</option></select>
+      <input type="text" id="memTxt" placeholder="Añadir un recuerdo…" style="flex:1"><button class="prim" id="bMemAdd">+</button></div>
+    <div id="memLista"></div>
+    <small class="dim">Haz clic en un texto para corregirlo. ✓ marca una tarea como hecha. 🗑 dos veces para borrar.</small>
+  </section>
+
+  <!-- INTEGRACIONES -->
+  <section class="pagina" id="p-integraciones"><h2>INTEGRACIONES</h2><div class="rejilla" id="listaInteg"></div>
+    <p class="dim" style="font-size:12px">Las credenciales se guardan cifradas con Windows (DPAPI) en tu PC y nunca vuelven a mostrarse. Escribir o controlar algo siempre pide confirmación.</p></section>
+
+  <!-- MODOS -->
+  <section class="pagina" id="p-modos"><h2>MODOS DE FUNCIONAMIENTO</h2><div class="rejilla" id="listaModos"></div>
+    <p class="dim" style="font-size:12px">Cada modo cambia de verdad las instrucciones del cerebro, los pasos permitidos, el refresco del panel, las animaciones, la supervisión, las notificaciones y el uso de la gráfica. Valores editables en config.json → modos_config.</p></section>
+
+  <!-- MONITOR -->
+  <section class="pagina" id="p-monitor">
+    <h2>MONITOR DEL SISTEMA</h2>
+    <div class="rejilla" id="medidores"></div>
+    <h3>CONSUMO REAL DE WIKO (ÚLTIMA HORA)</h3><div class="tarjeta" id="resumenConsumo"></div>
+    <h3>MÓDULOS</h3><div class="tarjeta" style="overflow-x:auto"><table id="tablaModulos"></table></div>
+  </section>
+
+  <!-- CONFIGURACIÓN -->
+  <section class="pagina" id="p-config">
+    <h2>CONFIGURACIÓN</h2>
+    <div class="rejilla">
+      <div class="tarjeta"><h3 style="margin-top:0">GENERAL</h3>
+        <div class="fila"><div>Cerebro<small id="infoLocal">Qué IA piensa</small></div><select id="aCerebro"><option value="auto">Automático</option><option value="gemini">Solo Gemini</option><option value="local">Local (Ollama)</option></select></div>
+
+        <div class="fila"><div>Pausa al jugar<small>Cierra el micro y libera la gráfica con un juego abierto</small></div><input type="checkbox" class="interruptor" data-aj="pausa_juegos"></div>
+        <div class="fila"><span>Clave de reserva de Gemini <small class="dim">(de otra cuenta de Google; se usa si la principal agota el cupo gratis)</small></span>
+          <input type="password" id="claveReserva" placeholder="Pega aquí la clave de reserva" autocomplete="off" style="flex:1;min-width:160px">
+          <button id="bClaveReserva">Guardar</button></div>
+        <div class="fila botones"><button id="bClave">Cambiar clave de Gemini</button><button id="bConfig">config.json</button><button id="bLog">Registro</button></div>
+      </div>
+      <div class="tarjeta"><h3 style="margin-top:0">VOZ</h3>
+        <div class="fila"><div>Nivel de voz<small id="infoNivel"></small></div><select id="aNivel"><option value="silencioso">Silencioso</option><option value="discreto">Discreto</option><option value="normal">Normal</option></select></div>
+        <div class="fila"><div>Callarse si le hablo encima<small>Mejor con cascos</small></div><input type="checkbox" class="interruptor" data-aj="interrumpir_al_hablar"></div>
+        <div class="fila"><div>No hablar en llamadas<small>Si otra app usa el micrófono, solo escribe</small></div><input type="checkbox" class="interruptor" data-aj="respetar_llamadas"></div>
+        <div class="fila"><div>Respetar música y vídeos<small>Los avisos espontáneos van por escrito si suena otra app</small></div><input type="checkbox" class="interruptor" data-aj="respetar_audio"></div>
+        <div class="fila"><div>Voz emocional<small>Cambia el tono según la situación (si no, neutra)</small></div><input type="checkbox" class="interruptor" data-aj="voz_emocional"></div>
+        <div class="fila"><div>Voz de Gemini<small>Más humana; tarda un poco más</small></div><input type="checkbox" class="interruptor" id="aVozGemini"></div>
+        <div class="fila"><div>Volumen <span id="vVol"></span></div><input type="range" min="10" max="100" step="5" id="aVol"></div>
+        <div class="fila"><div>Velocidad <span id="vVel"></span></div><input type="range" min="-30" max="30" step="5" id="aVel"></div>
+        <div class="fila botones"><button id="bVoz">🔊 Probar otra voz</button><button id="bProbarTono">Probar tonos</button></div>
+      </div>
+      <div class="tarjeta"><h3 style="margin-top:0">NOTIFICACIONES</h3>
+        <div class="fila"><div>Notificaciones</div><input type="checkbox" class="interruptor" data-nt="activas"></div>
+        <div class="fila"><div>No molestar<small>Solo pasan las urgentes</small></div><input type="checkbox" class="interruptor" data-nt="no_molestar"></div>
+        <div class="fila"><div>Horario no molestar</div><span><input type="time" id="ntDesde"> – <input type="time" id="ntHasta"></span></div>
+        <div class="fila"><div>Prioridad mínima</div><select id="ntPrio"><option value="baja">Baja</option><option value="normal">Normal</option><option value="alta">Alta</option><option value="urgente">Solo urgentes</option></select></div>
+        <div class="fila"><div>Sonido</div><input type="checkbox" class="interruptor" data-nt="sonido"></div>
+        <div class="fila"><div>Avisos de Windows</div><input type="checkbox" class="interruptor" data-nt="windows"></div>
+        <div class="fila"><div>Duración <span id="vDur"></span></div><input type="range" min="3" max="20" id="ntDur"></div>
+        <div id="ntCats"></div>
+        <div class="fila"><button id="bProbarNotif">Probar aviso</button></div>
+      </div>
+      <div class="tarjeta"><h3 style="margin-top:0">VISUAL</h3>
+        <div class="fila"><div>Tema</div><select id="aTema"><option value="cian">Cian</option><option value="ambar">Ámbar</option><option value="verde">Verde</option><option value="violeta">Violeta</option></select></div>
+        <div class="fila"><div>Animaciones<small>Se apagan solas en gaming y con batería</small></div><input type="checkbox" class="interruptor" data-aj="animaciones"></div>
+        <div class="fila"><div>Intensidad de efectos</div><input type="range" min="0" max="100" step="10" id="aEfectos"></div>
+        <div class="fila"><div>Opacidad <span id="vOpa"></span></div><input type="range" min="40" max="100" step="5" id="aOpa"></div>
+        <div class="fila"><div>Tamaño <span id="vTam"></span></div><input type="range" min="80" max="130" step="5" id="aTam"></div>
+        <div class="fila"><div>Posición</div><select id="aPos"><option value="centro">Centro</option><option value="izquierda">Arriba izquierda</option><option value="derecha">Arriba derecha</option></select></div>
+        <div class="fila"><div>Siempre visible</div><input type="checkbox" class="interruptor" data-aj="siempre_visible"></div>
+        <div class="fila"><div>Sonidos (ding)</div><input type="checkbox" class="interruptor" data-aj="sonidos"></div>
+      </div>
+      <div class="tarjeta"><h3 style="margin-top:0">PRIVACIDAD</h3>
+        <div class="fila"><div>Guardar historial<small>Solo frases dirigidas a Wiko</small></div><input type="checkbox" class="interruptor" data-aj="guardar_historial"></div>
+        <div class="fila"><div>Supervisión de pantalla<small>Apagada salvo que la actives</small></div><input type="checkbox" class="interruptor" data-mod="supervision"></div>
+        <div class="fila"><div>Intervalo de supervisión <span id="vSup"></span></div><input type="range" min="10" max="300" step="10" id="aSup"></div>
+        <div class="fila"><div>Borrar historial de conversaciones</div><button class="peligro" id="bBorrarHist">Borrar</button></div>
+      </div>
+      <div class="tarjeta"><h3 style="margin-top:0">RENDIMIENTO</h3>
+        <div class="fila"><div>Ahorro con batería<small>Menos refresco, sin animaciones ni supervisión</small></div><input type="checkbox" class="interruptor" data-aj="ahorro_bateria"></div>
+        <div class="fila"><div>Refresco actual del panel</div><span id="vRefresco" class="dim"></span></div>
+        <div class="fila"><div>Whisper</div><span id="vWhisper" class="dim"></span></div>
+        <small class="dim">El consumo real se mide cada 30 s: míralo en Monitor.</small>
+      </div>
+    </div>
+    <h3>FUNCIONES (ON/OFF)</h3><div class="rejilla" id="interruptoresMod"></div>
+  </section>
+</main>
+</div>
+<div id="toasts"></div>
+<div id="cajonNotif" class="tarjeta"><h2>NOTIFICACIONES</h2><div id="listaNotif" class="lista-mini" style="max-height:none"></div></div>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const chat = $("#chat"), entrada = $("#entrada");
+let api = null, pagina = "inicio", refresco = 2000, temporizador = null, nivel = 0, nivelObj = 0, hablando = false, ultimoDibujo = 0, nNotif = 0;
+const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function hora(){ const d=new Date(); return d.getHours()+":"+String(d.getMinutes()).padStart(2,"0"); }
+
+/* ---------------- chat (igual que antes: editar ✎ y repetir ↻) ---------------- */
+function agregar(rol, texto, extra){
+  $("#vacio") && $("#vacio").remove();
+  const d = document.createElement("div");
+  d.className = "msg " + rol + (extra && extra.ding ? " ding" : "");
+  const t = document.createElement("span"); t.textContent = (extra && extra.ding ? "🔔 " : "") + texto; d.appendChild(t);
+  if (rol === "usuario" || rol === "wiko"){ const h=document.createElement("span"); h.className="hora"; h.textContent=hora(); d.appendChild(h); }
+  if (rol === "usuario"){
+    const a = document.createElement("div"); a.className = "acciones";
+    const e = document.createElement("button"); e.textContent = "✎"; e.title = "Corregir y volver a enviar";
+    e.onclick = () => { entrada.value = texto; entrada.focus(); ajustarAlto(); };
+    const r = document.createElement("button"); r.textContent = "↻"; r.title = "Repetir esta orden"; r.onclick = () => enviar(texto);
+    a.append(e, r); d.appendChild(a);
+  }
+  chat.appendChild(d);
+  while (chat.children.length > 300) chat.removeChild(chat.firstChild);
+  chat.scrollTop = chat.scrollHeight;
+}
+const NOMBRES_ESTADO = {escuchando:"Te escucho", pensando:"Pensando", hablando:"Hablando", pausado:"En pausa", "juego pausado":"Modo juego", "":"En espera"};
+function estado(clase, texto){
+  document.body.classList.remove("escuchando","pensando","hablando","pausado","juego");
+  if (clase) document.body.classList.add(clase === "juego pausado" ? "juego" : clase);
+  $("#estadoGrande").firstChild.nodeValue = (NOMBRES_ESTADO[clase] ?? texto) + " ";
+  $("#estadoSub").textContent = texto || "";
+  $("#bPausa").textContent = (clase === "pausado" || clase === "juego pausado") ? "▶" : "⏸";
+  animar();
+}
+function agente(activo, texto){ $("#agente").style.display = activo ? "flex" : "none"; if (texto) $("#agenteTxt").textContent = texto; }
+function mostrarAviso(m){ $("#aviso").style.display = m ? "block" : "none"; }
+function ajustarAlto(){ entrada.style.height = "auto"; entrada.style.height = Math.min(entrada.scrollHeight, 120) + "px"; }
+function enviar(t){ t = (t ?? entrada.value).trim(); if (!t || !api) return; api.enviar(t); entrada.value = ""; ajustarAlto(); }
+entrada.addEventListener("input", ajustarAlto);
+entrada.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); enviar(); } });
+$("#bEnviar").onclick = () => enviar();
+$("#bHablar").onclick = () => api && api.hablar();
+$("#bPausa").onclick = () => api && api.pausar();
+$("#bParar").onclick = () => api && api.parar_agente();
+$("#bParada").onclick = () => api && api.parada();
+$("#bMudo").onclick = async () => { const m = await api.mudo($("#bMudo").textContent === "🔊"); $("#bMudo").textContent = m ? "🔇" : "🔊"; };
+$("#bClaveReserva").onclick = async () => { const k=$("#claveReserva").value.trim(); if(!k) return; if (await api.guardar_clave_reserva(k)) $("#claveReserva").value=""; };
+$("#bGuardarClave").onclick = async () => { const k=$("#clave").value.trim(); if(!k) return; if (await api.guardar_clave(k)){ mostrarAviso(false); $("#clave").value=""; } };
+$("#bAbrirStudio").onclick = () => api.abrir("https://aistudio.google.com/apikey");
+$("#bCerrarAviso").onclick = () => mostrarAviso(false);
+
+/* ---------------- ondas de voz: nivel REAL del micrófono; solo se dibuja visible, animado y escuchando/hablando ---------------- */
+const lienzo = $("#onda"), ctx = lienzo.getContext("2d");
+function animar(){ if (!animando()) return; if (!animar.rf) animar.rf = requestAnimationFrame(dibujar); }
+function animando(){ return document.body.classList.contains("animado") && pagina === "inicio" && !document.hidden &&
+  (document.body.classList.contains("escuchando") || hablando || document.body.classList.contains("pensando")); }
+function dibujar(ts){
+  animar.rf = null;
+  if (ts - ultimoDibujo > 33){   // como mucho 30 imágenes por segundo
+    ultimoDibujo = ts;
+    const w = lienzo.width = lienzo.clientWidth, h = lienzo.height;
+    nivel += (nivelObj - nivel) * .25;
+    const amp = hablando ? .55 + .25*Math.sin(ts/140) : Math.min(1, nivel/9000);
+    ctx.clearRect(0,0,w,h);
+    const col = getComputedStyle(document.body).getPropertyValue("--acento").trim();
+    for (const [k, a] of [[1, 1], [1.7, .45], [2.6, .25]]){
+      ctx.beginPath(); ctx.strokeStyle = col; ctx.globalAlpha = a; ctx.lineWidth = k === 1 ? 2 : 1;
+      for (let x = 0; x <= w; x += 4){
+        const env = Math.sin(Math.PI * x / w);
+        const y = h/2 + Math.sin(x/(18*k) + ts/(220/k)) * env * (3 + amp*h*.42) * (k === 1 ? 1 : .7);
+        x ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      }
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    $("#corazon").setAttribute("r", 20 + amp*7);
+  }
+  animar();
+}
+
+/* ---------------- navegación ---------------- */
+const CARGAR = {conversaciones: cargarConv, agentes: cargarAgentes, automatizaciones: cargarAutos, habilidades: cargarHab, iniciativa: cargarIni,
+                portapapeles: cargarPP, buscador: cargarBS, memoria: pintarMemoria, integraciones: cargarInteg,
+                modos: cargarModos, monitor: cargarMonitor, config: cargarConfig};
+$$("nav a[data-p]").forEach(a => a.onclick = () => irA(a.dataset.p));
+function irA(p){
+  pagina = p;
+  $$("nav a[data-p]").forEach(a => a.classList.toggle("activo", a.dataset.p === p));
+  $$(".pagina").forEach(s => s.classList.toggle("activa", s.id === "p-" + p));
+  if (CARGAR[p]) CARGAR[p]();
+  programar(); animar();
+}
+$("#bOcultar").onclick = () => api.ocultar_panel();
+$("#bCompacto").onclick = async () => { const c = await api.modo_compacto(!document.body.classList.contains("compacto")); document.body.classList.toggle("compacto", c); if (c) irA("inicio"); };
+$("#bCompleta").onclick = () => api.pantalla_completa();
+$("#bMin").onclick = () => api.minimizar();
+
+/* ---------------- sondeo en vivo: solo con la ventana visible, al ritmo del modo ---------------- */
+function programar(){
+  clearTimeout(temporizador);
+  if (document.hidden || !api) return;
+  temporizador = setTimeout(async () => { await tick(); programar(); }, (pagina === "monitor" ? Math.max(refresco, 3000) : refresco));
+}
+async function tick(){
+  try {
+    const v = await api.estado_vivo();
+    nivelObj = v.nivel; hablando = v.hablando;
+    chip("#cMicro", v.micro, v.micro === "en pausa" ? "aviso" : "ok");
+    chip("#cRed", v.conexion, /sin/.test(v.conexion) ? "mal" : (v.conexion === "local" ? "aviso" : "ok"));
+    chip("#cModelo", v.modelo, /sin modelo/.test(v.modelo) ? "mal" : "");
+    chip("#cModo", v.modo, v.modo === "gaming" ? "aviso" : "");
+    chip("#cTareas", v.tareas, v.tareas ? "ok" : "");
+    $("#bMudo").textContent = v.mudo ? "🔇" : "🔊";
+    $("#vWhisper").textContent = v.whisper;
+    if (pagina === "monitor") cargarMonitor();
+    if (pagina === "agentes" && v.tareas) cargarAgentes();
+    if (["agentes","automatizaciones","buscador","portapapeles"].includes(pagina)) pintarCabeceras();
+    animar();
+  } catch(e) {}
+}
+function chip(id, txt, cls){ const c=$(id); c.className = "chip " + (cls||""); c.querySelector("i").textContent = txt; }
+document.addEventListener("visibilitychange", () => { if (!document.hidden){ programar(); animar(); } });
+function visibilidad(v){ if (v){ programar(); animar(); } }
+
+/* ---------------- modo (lo empuja Python): animaciones, refresco ---------------- */
+let modoActual = "normal";
+function aplicarModo(modo, aj){
+  modoActual = aj.auto ? modoActual : modo;
+  refresco = (aj.refresco_panel_s || 2) * 1000;
+  document.body.classList.toggle("animado", !!aj.animaciones);
+  $("#vRefresco").textContent = (aj.refresco_panel_s || 2) + " s" + (aj.ahorro ? " (ahorro de batería)" : "") + (aj.auto ? " (juego abierto)" : "");
+  chip("#cModo", aj.auto ? "gaming (auto)" : modo, (modo === "gaming") ? "aviso" : "");
+  if (pagina === "modos") cargarModos();
+  programar(); animar();
+}
+
+/* ---------------- notificaciones y acciones ---------------- */
+function notificar(titulo, texto, cat, prio, dur){
+  const t = document.createElement("div"); t.className = `toast ${prio} ${cat}`;
+  t.innerHTML = `<b>${esc(titulo)}</b>${esc(texto)}`; t.onclick = () => t.remove();
+  $("#toasts").prepend(t); setTimeout(() => t.remove(), (dur||6)*1000);
+  while ($("#toasts").children.length > 4) $("#toasts").lastChild.remove();
+  nNotif++; $("#nNotif").textContent = nNotif; $("#nNotif").style.display = "block";
+}
+$("#campana").onclick = async e => {
+  e.stopPropagation(); const c = $("#cajonNotif"); const abrir = c.style.display !== "block"; c.style.display = abrir ? "block" : "none";
+  if (abrir){ nNotif = 0; $("#nNotif").style.display = "none";
+    const l = await api.notificaciones_recientes();
+    $("#listaNotif").innerHTML = l.length ? l.reverse().map(n => `<div><span class="h">${esc(n.hora)}</span><span><b>${esc(n.titulo)}</b> ${esc(n.texto)}</span></div>`).join("") : '<span class="dim">Sin notificaciones</span>'; }
+};
+document.addEventListener("click", e => { if (!$("#cajonNotif").contains(e.target)) $("#cajonNotif").style.display = "none"; });
+function nuevaAccion(h, texto, ok){
+  const l = $("#miniAcciones"); if (l.querySelector(".dim")) l.innerHTML = "";
+  const d = document.createElement("div"); d.innerHTML = `<span class="h">${esc(h.slice(0,5))}</span><span class="${ok ? "" : "mal"}">${esc(texto)}</span>`;
+  l.prepend(d); while (l.children.length > 25) l.lastChild.remove();
+}
+async function tareasCambiadas(){
+  if (!api) return;
+  const ts = await api.tareas(); const act = ts.filter(t => t.estado === "en curso" || t.estado === "pausada");
+  $("#miniTareas").innerHTML = act.length ? act.map(t => `<div><span class="etq ${t.estado.replace(" ","-")}">${esc(t.estado)}</span><span>${esc(t.objetivo.slice(0,60))}</span></div>`).join("") : '<span class="dim">Ninguna</span>';
+  if (pagina === "agentes") pintarTareas(ts);
+}
+
+/* ---------------- acceso rápido (interruptores reales) ---------------- */
+async function cargarRapidos(){
+  const mods = (await api.monitor()).modulos, quiero = ["escucha","whisper","voz","control","vision","supervision","tareas","pausa_juegos"];
+  $("#rapidos").innerHTML = "";
+  for (const id of quiero){ const m = mods.find(x => x.id === id); if (!m) continue;
+    const l = document.createElement("label"); l.title = m.descripcion;
+    l.innerHTML = `<span>${esc(m.nombre)}</span><input type="checkbox" class="interruptor" ${m.activo ? "checked" : ""}>`;
+    l.querySelector("input").onchange = e => api.modulo(id, e.target.checked); $("#rapidos").appendChild(l); }
+}
+
+/* ---------------- conversaciones ---------------- */
+async function cargarConv(){
+  const l = await api.conversaciones($("#convBuscar").value);
+  $("#convLista").innerHTML = l.length ? l.map(c => `<div class="item"><span class="meta" style="width:80px;flex:none">${esc(c.cuando)}</span><div class="cuerpo">${esc(c.dijo)}</div><button title="Repetir">↻</button></div>`).join("") : '<div class="vacio">Nada todavía.</div>';
+  $$("#convLista .item button").forEach((b, i) => b.onclick = () => { enviar(l[i].dijo); irA("inicio"); });
+}
+$("#bConvBuscar").onclick = cargarConv; $("#convBuscar").onkeydown = e => { if (e.key === "Enter") cargarConv(); };
+
+/* ---------------- automatizaciones ---------------- */
+async function cargarAgentes(){
+  pintarCabeceras();
+  const d = await api.agentes();
+  $("#listaAgentes").innerHTML = d.agentes.map(x => `<div class="ag ${x.trabajando ? "trabajando" : ""}"><span class="ico">${esc(x.icono)}</span><b>${esc(x.nombre)}</b>
+    <div class="meta" style="margin:4px 0">${esc(x.rol)}</div><div class="meta">${x.trabajando ? "▶ " + esc(x.trabajando) : "En reposo (no consume)"}</div></div>`).join("");
+  if (!$("#eligeAgentes").children.length)
+    $("#eligeAgentes").innerHTML = d.agentes.map(x => `<label class="dim" style="font-size:12px"><input type="checkbox" value="${x.id}"> ${esc(x.nombre)}</label>`).join("");
+  pintarTareas(await api.tareas());
+}
+async function cargarAutos(){
+  pintarCabeceras();
+  const autos = await api.automatizaciones_lista();
+  const hab = await api.habilidades();
+  const sel = $("#auHab"), val = sel.value;
+  sel.innerHTML = '<option value="">— o una habilidad —</option>' + hab.filter(h => h.estado === "activa").map(h => `<option value="${esc(h.id)}">${esc(h.nombre)}</option>`).join("");
+  sel.value = val;
+  if (!$("#auDias").children.length)
+    $("#auDias").innerHTML = '<span class="dim" style="font-size:12px">Días:</span>' + ["lunes","martes","miércoles","jueves","viernes","sábado","domingo"].map(d => `<label class="dim" style="font-size:12px"><input type="checkbox" value="${d}"> ${d.slice(0,3)}</label>`).join("");
+  const DISP = {hora:"a las", fecha:"el", intervalo:"cada", inicio:"al iniciar", app_abierta:"al abrir", app_cerrada:"al cerrar", descarga_terminada:"al terminar una descarga",
+                archivo_nuevo:"al aparecer un archivo en", tarea_terminada:"al terminar una tarea", modo:"al pasar a modo", bateria:"al cambiar a"};
+  $("#listaAutos").innerHTML = autos.length ? "" : '<div class="dim" style="font-size:12px">Ninguna todavía. Dile «Wiko, todos los domingos a las 21:00 haz…» o créala arriba.</div>';
+  for (const a of autos){
+    const d = a.disparador, cuando = `${DISP[d.tipo] || d.tipo} ${d.valor || (d.cada_min ? d.cada_min + " min" : "")}${d.dias ? " (" + d.dias.join(", ") + ")" : ""}`;
+    const el = document.createElement("div"); el.className = "item";
+    el.innerHTML = `<span class="punto ${a.en_marcha ? "vivo" : ""}"></span><div class="cuerpo"><b>${esc(a.nombre)}</b> <span class="etq ${a.estado === "activa" ? "activo" : "pausada"}">${esc(a.estado)}</span>${a.prioridad === "alta" ? ' <span class="etq">esencial</span>' : ""}
+      <div class="meta">${esc(cuando)} → ${a.accion.tipo === "habilidad" ? "habilidad " : ""}«${esc(a.accion.valor)}»${a.proxima ? " · próxima: " + esc(a.proxima) : ""}${a.ultima ? " · última: " + esc(a.ultima) : ""}</div>
+      <details><summary class="meta" style="cursor:pointer">Historial (${a.historial.length})</summary>${a.historial.slice().reverse().map(h => `<div class="meta ${h.resultado === "error" ? "mal" : ""}">${esc(h.fecha)} · ${esc(h.motivo)} · ${esc(h.resultado)} ${esc(h.detalle)}</div>`).join("")}</details></div>
+      <div style="display:flex;flex-direction:column;gap:4px"><button class="mini" data-a="ejecutar" title="Ejecutar ahora">▶</button>
+      <button class="mini" data-a="${a.estado === "activa" ? "pausar" : "reanudar"}">${a.estado === "activa" ? "⏸" : "⟳"}</button><button class="mini" data-a="editar">✎</button><button class="mini peligro" data-a="eliminar">🗑</button></div>`;
+    el.querySelectorAll("button").forEach(b => b.onclick = async () => {
+      if (b.dataset.a === "editar") return editarAuto(a);
+      if (b.dataset.a === "eliminar" && !dosVeces(b)) return;
+      await api.automatizacion_accion(b.dataset.a, a.id); cargarAutos(); });
+    $("#listaAutos").appendChild(el);
+  }
+  const x = await api.automatizaciones();
+  $("#listaRec").innerHTML = x.recordatorios.length ? x.recordatorios.map(r => `<div class="item"><span class="etq">${esc(r.tipo)}</span><div class="cuerpo">${esc(r.texto)}<div class="meta">${esc(r.cuando)}</div></div></div>`).join("") : '<div class="dim" style="font-size:12px">Ninguno pendiente.</div>';
+  $("#listaAprendidas").innerHTML = x.aprendidas.length ? x.aprendidas.map(o => `<div class="item"><div class="cuerpo"><b>«${esc(o.frase)}»</b><div class="meta">${esc(o.ordenes.join(" → "))}</div></div><button data-f="${esc(o.frase)}">🗑</button></div>`).join("") : '<div class="dim" style="font-size:12px">Dile «Wiko, cuando diga X haz Y».</div>';
+  $$("#listaAprendidas button").forEach(b => b.onclick = async () => { await api.olvidar_orden(b.dataset.f); cargarAutos(); });
+}
+let editandoAuto = null;
+function editarAuto(a){
+  editandoAuto = a.id; $("#auTitulo").textContent = "EDITAR AUTOMATIZACIÓN"; $("#bAuCancelar").style.display = "";
+  $("#auNombre").value = a.nombre; $("#auDisp").value = a.disparador.tipo; $("#auValor").value = a.disparador.valor || a.disparador.cada_min || "";
+  $$("#auDias input").forEach(c => c.checked = (a.disparador.dias || []).includes(c.value));
+  if (a.accion.tipo === "habilidad"){ $("#auHab").value = a.accion.valor; $("#auOrden").value = ""; } else { $("#auOrden").value = a.accion.valor; $("#auHab").value = ""; }
+  $("#auEsencial").checked = a.prioridad === "alta"; $("#auNombre").focus();
+}
+function limpiarAuto(){ editandoAuto = null; $("#auTitulo").textContent = "NUEVA AUTOMATIZACIÓN"; $("#bAuCancelar").style.display = "none";
+  ["#auNombre","#auValor","#auOrden"].forEach(x => $(x).value = ""); $("#auHab").value = ""; $("#auEsencial").checked = false; $$("#auDias input").forEach(c => c.checked = false); }
+$("#bAuCancelar").onclick = limpiarAuto;
+$("#bAuGuardar").onclick = async () => {
+  const disp = $("#auDisp").value, valor = $("#auValor").value.trim();
+  const datos = {nombre: $("#auNombre").value.trim(), disparador: disp, orden: $("#auOrden").value.trim(), habilidad: $("#auHab").value, esencial: $("#auEsencial").checked,
+                 dias: $$("#auDias input:checked").map(c => c.value)};
+  if (disp === "intervalo") datos.cada_min = parseInt(valor) || 60; else datos.valor = valor;
+  if (!datos.orden && !datos.habilidad) return notificar("Falta la acción", "Escribe qué hacer o elige una habilidad.", "errores", "alta", 5);
+  const r = await api.automatizacion_guardar(datos, editandoAuto);
+  if (r.error) notificar("No guardada", r.error, "errores", "alta", 6); else { limpiarAuto(); cargarAutos(); }
+};
+function dosVeces(b){ if (b.dataset.seguro) return true; b.dataset.seguro = 1; const t = b.textContent; b.textContent = "¿Seguro?";
+  setTimeout(() => { b.dataset.seguro = ""; b.textContent = t; }, 3000); return false; }
+
+/* ---------------- cabecera común de los módulos: interruptor, estado, actividad ---------------- */
+const TITULOS = {agentes: "EQUIPO DE AGENTES", automatizaciones: "AUTOMATIZACIONES", habilidades: "BIBLIOTECA DE HABILIDADES", iniciativa: "CENTRO DE INICIATIVA",
+                 portapapeles: "PORTAPAPELES INTELIGENTE", buscador: "BUSCADOR UNIVERSAL"};
+async function pintarCabeceras(){
+  const p = await api.paneles();
+  for (const c of $$(".cab[data-mod]")){
+    const m = c.dataset.mod, e = p[m]; if (!e) continue;
+    if (!c.children.length){
+      c.innerHTML = `<span class="punto" title="Actividad"></span><h2>${TITULOS[m]}</h2><span class="etq"></span><input type="checkbox" class="interruptor" title="Activar / desactivar">`;
+      c.querySelector("input").onchange = async ev => { await api.modulo(m, ev.target.checked); pintarCabeceras(); };
+    }
+    c.querySelector(".punto").classList.toggle("vivo", !!e.actividad);
+    const etq = c.querySelector(".etq"); etq.textContent = e.activo ? (e.estado || "listo") : "desactivado"; etq.className = "etq " + (e.activo ? "activo" : "desactivado");
+    c.querySelector("input").checked = e.activo;
+  }
+}
+
+/* ---------------- habilidades ---------------- */
+async function cargarHab(){
+  pintarCabeceras();
+  const hs = await api.habilidades();
+  $("#listaHab").innerHTML = hs.length ? "" : '<div class="vacio">Aún no ha aprendido nada. Escribe arriba qué quieres que aprenda.</div>';
+  for (const h of hs){
+    const el = document.createElement("div"); el.className = "tarjeta"; el.style.marginBottom = "8px";
+    const runs = h.historial || [];
+    el.innerHTML = `<div style="display:flex;gap:8px;align-items:center"><b style="flex:1">${esc(h.nombre)}</b><span class="etq ${h.estado === "activa" ? "activo" : "desactivado"}">${esc(h.estado)}</span>
+        <input type="checkbox" class="interruptor" ${h.estado === "activa" ? "checked" : ""}></div>
+      <div class="meta" style="margin:4px 0">${esc(h.descripcion)} · creada ${esc(h.creada)}</div>
+      <div class="meta">Herramientas: ${esc((h.dependencias || []).join(", "))} · Permisos: ${esc((h.permisos || []).join(", "))}${(h.sensibles || []).length ? ' · <span class="aviso">piden confirmación: ' + esc(h.sensibles.join(", ")) + "</span>" : ""}</div>
+      <pre class="codigo">${esc(h.prueba.join("\n"))}</pre>
+      <details><summary class="meta" style="cursor:pointer">Ejecuciones (${runs.length})</summary>${runs.slice().reverse().map(r => `<div class="meta ${r.ok ? "" : "mal"}">${esc(r.fecha)} · ${esc(r.origen)} · ${r.ok ? "bien" : "error"} · ${r.segundos} s</div>`).join("")}</details>
+      <div class="editor" style="display:none;margin-top:6px"><input type="text" class="eNombre" value="${esc(h.nombre)}" style="width:100%;margin-bottom:4px">
+        <input type="text" class="eDesc" value="${esc(h.descripcion)}" style="width:100%;margin-bottom:4px"><textarea class="json eP">${esc(JSON.stringify(h.pasos, null, 1))}</textarea>
+        <button class="prim mini eG">Guardar cambios</button> <small class="dim">Si cambias los pasos, queda desactivada hasta que la vuelvas a activar.</small></div>
+      <div class="fila-form" style="margin-top:6px"><button class="mini" data-a="ejecutar" ${h.estado === "activa" ? "" : "disabled"}>▶ Ejecutar</button><button class="mini" data-a="editar">✎ Editar</button>
+        <button class="mini" data-a="duplicar">Duplicar</button><button class="mini" data-a="exportar">Exportar</button><button class="mini peligro" data-a="eliminar">🗑 Eliminar</button></div>`;
+    el.querySelector(".interruptor").onchange = async ev => { const r = await api.habilidad_accion(ev.target.checked ? "activar" : "desactivar", h.id);
+      if (r.error) notificar("No se puede activar", r.error, "errores", "alta", 7); cargarHab(); };
+    el.querySelectorAll("button[data-a]").forEach(b => b.onclick = async () => {
+      if (b.dataset.a === "editar"){ const e = el.querySelector(".editor"); e.style.display = e.style.display === "none" ? "" : "none"; return; }
+      if (b.dataset.a === "eliminar" && !dosVeces(b)) return;
+      await api.habilidad_accion(b.dataset.a, h.id); if (b.dataset.a !== "ejecutar") cargarHab(); });
+    el.querySelector(".eG").onclick = async () => { const r = await api.habilidad_editar(h.id, el.querySelector(".eNombre").value, el.querySelector(".eDesc").value, el.querySelector(".eP").value);
+      if (r.error) notificar("No guardada", r.error, "errores", "alta", 7); else cargarHab(); };
+    $("#listaHab").appendChild(el);
+  }
+}
+$("#bHabCrear").onclick = () => { const t = $("#habNueva").value.trim(); if (!t) return; enviar("aprende a " + t.replace(/^aprende a /i, "")); $("#habNueva").value = ""; irA("inicio"); };
+$("#bHabImportar").onclick = async () => { const r = await api.habilidad_importar(); if (r.error) notificar("No importada", r.error, "errores", "alta", 7); else if (r.ok) cargarHab(); };
+
+/* ---------------- iniciativa ---------------- */
+const NIVELES_INI = [["Pasivo", "No sugiere nada por su cuenta."], ["Discreto", "Solo problemas importantes (RAM llena, un programa acaparando la CPU)."],
+                     ["Proactivo", "Sugerencias útiles: descargas, tareas pendientes, entorno de trabajo, rutinas."], ["Avanzado", "Deja la acción preparada para que solo digas «sí»."]];
+async function cargarIni(){
+  pintarCabeceras();
+  const e = await api.iniciativa();
+  $("#nivelesIni").innerHTML = NIVELES_INI.map((n, i) => `<div class="tarjeta modo ${e.nivel === i ? "activo" : ""}" data-n="${i}"><b>${i} · ${n[0]}</b><div class="meta">${n[1]}</div></div>`).join("");
+  $$("#nivelesIni .modo").forEach(d => d.onclick = async () => { await api.iniciativa_nivel(+d.dataset.n); cargarIni(); });
+  const ap = Object.entries(e.aprendizaje || {});
+  $("#iniAprendido").innerHTML = (ap.length ? ap.map(([k, v]) => `${esc(k)}: ${v.aceptadas} aceptadas, ${v.rechazadas} rechazadas`).join("<br>") : "Aún nada.") +
+    (e.silenciados.length ? `<br><span class="aviso">Ya no sugiere: ${esc(e.silenciados.join(", "))}</span>` : "");
+  $("#iniHistorial").innerHTML = e.historial.length ? e.historial.slice().reverse().map(h => `<div><span class="h">${esc(h[0])}</span><span><b>${esc(h[1])}</b> ${esc(h[2])}</span></div>`).join("") : '<span class="dim">Sin avisos todavía.</span>';
+}
+$("#bIniReset").onclick = async () => { await api.iniciativa_reiniciar(); cargarIni(); };
+
+/* ---------------- portapapeles ---------------- */
+async function cargarPP(){
+  pintarCabeceras();
+  const d = await api.portapapeles($("#ppBuscar").value, $("#ppCat").value, $("#ppFav").checked);
+  $("#ppInfo").textContent = Object.entries(d.categorias || {}).map(([k, v]) => `${k}: ${v}`).join(" · ") + (d.descartados ? ` · ${d.descartados} no guardados por privacidad` : "");
+  $("#ppMax").value = d.maximo; $("#vPpMax").textContent = d.maximo; if (document.activeElement !== $("#ppExcl")) $("#ppExcl").value = (d.excluidas || []).join(", ");
+  $("#ppLista").innerHTML = d.items.length ? "" : '<div class="dim" style="font-size:12px">Nada aún. Copia algo (Ctrl+C) y aparecerá aquí.</div>';
+  for (const x of d.items){
+    const el = document.createElement("div"); el.className = "item";
+    const vista = x.categoria === "código" ? `<pre class="codigo">${esc(x.vista)}</pre>` : `<div style="word-break:break-word">${esc(x.vista)}</div>`;
+    el.innerHTML = `<span class="etq">${esc(x.categoria)}</span><div class="cuerpo">${vista}<div class="meta">${esc(x.fecha.replace("T", " "))}${x.origen ? " · " + esc(x.origen) : ""}${x.veces > 1 ? " · copiado " + x.veces + " veces" : ""}</div></div>
+      <div style="display:flex;flex-direction:column;gap:4px"><button class="mini" data-a="recuperar" title="Volver a copiar">📋</button><button class="mini" data-a="favorito">${x.favorito ? "★" : "☆"}</button><button class="mini" data-a="borrar">🗑</button></div>`;
+    el.querySelectorAll("button").forEach(b => b.onclick = async () => { await api.portapapeles_accion(b.dataset.a, x.id, !x.favorito);
+      if (b.dataset.a === "recuperar") notificar("Copiado", "Listo para pegar con Ctrl+V.", "avisos", "normal", 3); cargarPP(); });
+    $("#ppLista").appendChild(el);
+  }
+}
+$("#ppBuscar").oninput = () => { clearTimeout(cargarPP.t); cargarPP.t = setTimeout(cargarPP, 250); };
+$("#ppCat").onchange = cargarPP; $("#ppFav").onchange = cargarPP;
+$("#ppMax").oninput = e => $("#vPpMax").textContent = e.target.value; $("#ppMax").onchange = e => api.portapapeles_accion("maximo", null, +e.target.value);
+$("#ppExcl").onchange = e => api.portapapeles_accion("excluir", null, e.target.value);
+$("#bPpBorrar").onclick = async () => { if (!dosVeces($("#bPpBorrar"))) return; await api.portapapeles_accion("borrar_todo"); cargarPP(); };
+
+/* ---------------- buscador ---------------- */
+async function cargarBS(){
+  pintarCabeceras();
+  const d = await api.buscador($("#bsQ").value.trim(), $("#bsTipo").value, $("#bsDias").value);
+  const i = d.info || {};
+  $("#bsInfo").innerHTML = `${i.archivos ?? 0} archivos indexados · ${i.indice_mb ?? 0} MB · ${esc(i.estado || "")}${i.ultima_actualizacion ? " · última: " + esc(i.ultima_actualizacion) : ""}<br>Carpetas: ${esc((i.carpetas || []).join(" · "))}`;
+  const q = $("#bsQ").value.trim() || $("#bsTipo").value || $("#bsDias").value;
+  $("#bsLista").innerHTML = !q ? "" : (d.resultados.length ? "" : '<div class="dim" style="font-size:12px">Sin resultados.</div>');
+  for (const r of d.resultados){
+    const el = document.createElement("div"); el.className = "item";
+    el.innerHTML = `<span class="etq">${esc(r.tipo)}</span><div class="cuerpo"><b>${esc(r.nombre)}</b><div class="meta">${esc(r.fecha)} · ${r.kb} KB · ${esc(r.ruta)}</div>${r.fragmento ? `<div class="meta">${esc(r.fragmento)}</div>` : ""}</div>
+      <div style="display:flex;flex-direction:column;gap:4px"><button class="mini" data-a="abrir">Abrir</button><button class="mini" data-a="carpeta">Carpeta</button></div>`;
+    el.querySelector('[data-a="abrir"]').onclick = () => api.abrir_ruta(r.ruta);
+    el.querySelector('[data-a="carpeta"]').onclick = () => api.abrir_carpeta_de(r.ruta);
+    $("#bsLista").appendChild(el);
+  }
+}
+$("#bBsBuscar").onclick = cargarBS; $("#bsQ").onkeydown = e => { if (e.key === "Enter") cargarBS(); };
+$("#bsTipo").onchange = cargarBS; $("#bsDias").onchange = cargarBS;
+$("#bBsReindex").onclick = async () => { await api.buscador_accion("reindexar"); setTimeout(cargarBS, 800); };
+$("#bBsBorrar").onclick = async () => { if (!dosVeces($("#bBsBorrar"))) return; await api.buscador_accion("borrar"); cargarBS(); };
+
+function pintarTareas(ts){
+  $("#listaTareas").innerHTML = ts.length ? "" : '<div class="dim" style="font-size:12px">Aún no has lanzado ninguna.</div>';
+  for (const t of ts){
+    const d = document.createElement("div"); d.className = "item";
+    const vivo = t.estado === "en curso" || t.estado === "pausada";
+    d.innerHTML = `<span class="etq ${t.estado.replace(" ","-")}">${esc(t.estado)}</span><div class="cuerpo"><b>#${t.id} ${esc(t.objetivo)}</b>
+      <div class="meta">${esc(t.tipo)} · ${t.minutos} min${t.plan.length ? " · Plan: " + esc(t.plan.join(" → ")) : ""}</div>
+      ${t.resultado ? `<div style="margin-top:4px">${esc(t.resultado)}</div>` : ""}
+      <details><summary class="meta" style="cursor:pointer">Registro (${t.registro.length})</summary>${t.registro.map(r => `<div class="meta">${esc(r[0])} ${esc(r[1])}</div>`).join("")}</details></div>
+      ${vivo ? `<div style="display:flex;flex-direction:column;gap:4px"><button data-a="${t.estado === "pausada" ? "reanudar" : "pausar"}">${t.estado === "pausada" ? "▶" : "⏸"}</button><button class="peligro" data-a="cancelar">✕</button></div>` : ""}`;
+    d.querySelectorAll("button[data-a]").forEach(b => b.onclick = async () => { await api.tarea(b.dataset.a, t.id); tareasCambiadas(); });
+    $("#listaTareas").appendChild(d);
+  }
+}
+$("#bLanzar").onclick = async () => { const o = $("#tObjetivo").value.trim(); if (!o) return;
+  const tipo = $("#tTipo").value, ag = $$("#eligeAgentes input:checked").map(c => c.value);
+  const r = tipo === "equipo" ? await api.lanzar_equipo(o, ag, "cadena") : await api.lanzar_tarea(o, tipo);
+  if (r.error) notificar("No se ha podido lanzar", r.error, "errores", "alta", 6); else { $("#tObjetivo").value = ""; tareasCambiadas(); } };
+$("#bCancelarTodas").onclick = async () => { await api.tarea("cancelar_todas"); tareasCambiadas(); };
+
+/* ---------------- memoria ---------------- */
+async function pintarMemoria(){
+  const lista = $("#memLista"); lista.innerHTML = "";
+  const recs = await api.recuerdos();
+  if (!recs.length) lista.innerHTML = '<div class="vacio">Aún no recuerda nada. Dile <b>“Wiko, acuérdate de que…”</b></div>';
+  for (const r of recs){
+    const d = document.createElement("div"); d.className = "item rec" + (r.hecho ? " hecha" : "");
+    d.innerHTML = `<span class="etq">${esc(r.categoria)}</span><span class="rtxt" contenteditable="true"></span><span class="meta">${esc(r.fecha)}</span>` +
+      (r.categoria === "tarea" ? `<button title="Hecha">✓</button>` : "") + `<button title="Borrar">🗑</button>`;
+    const t = d.querySelector(".rtxt"); t.textContent = r.texto;
+    t.onblur = () => { const n = t.textContent.trim(); if (n && n !== r.texto){ api.recuerdo_editar(r.id, n, null); r.texto = n; } };
+    t.onkeydown = e => { if (e.key === "Enter"){ e.preventDefault(); t.blur(); } };
+    const bs = d.querySelectorAll("button");
+    if (r.categoria === "tarea") bs[0].onclick = async () => { await api.recuerdo_editar(r.id, null, !r.hecho); pintarMemoria(); };
+    const bB = bs[bs.length-1];
+    bB.onclick = async () => { if (bB.dataset.seguro){ await api.recuerdo_borrar(r.id); pintarMemoria(); }
+      else { bB.dataset.seguro = 1; bB.textContent = "¿Seguro?"; bB.classList.add("peligro"); setTimeout(() => { bB.dataset.seguro = ""; bB.textContent = "🗑"; bB.classList.remove("peligro"); }, 3000); } };
+    lista.appendChild(d);
+  }
+}
+$("#bMemAdd").onclick = async () => { const t = $("#memTxt").value.trim(); if (!t) return; await api.recuerdo_nuevo(t, $("#memCat").value); $("#memTxt").value = ""; pintarMemoria(); };
+$("#memTxt").onkeydown = e => { if (e.key === "Enter") $("#bMemAdd").click(); };
+
+/* ---------------- integraciones ---------------- */
+async function cargarInteg(){
+  const l = await api.integraciones(); const cont = $("#listaInteg"); cont.innerHTML = "";
+  for (const i of l){
+    const d = document.createElement("div"); d.className = "tarjeta";
+    const campos = Object.entries(i.campos).map(([k, v]) => `<input type="text" data-campo="${k}" placeholder="${k === "url" ? "http://homeassistant.local:8123" : k}" value="${esc(v)}" style="width:100%;margin-top:6px">`).join("");
+    d.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>${esc(i.nombre)}</b><span class="etq ${i.estado.replace(" ","-")}">${esc(i.estado)}</span>
+        <input type="checkbox" class="interruptor" ${i.activa ? "checked" : ""} title="Activar / desactivar"></div>
+      <div class="meta" style="margin:6px 0">${esc(i.como)}</div>
+      <div class="meta">Permisos: ${i.permisos.map(p => `<label style="margin-right:8px"><input type="checkbox" data-p="${p}" ${i.permisos_activos.includes(p) ? "checked" : ""}> ${p}</label>`).join("")}</div>
+      ${i.necesita_credencial ? `${campos}<div style="display:flex;gap:6px;margin-top:6px"><input type="password" placeholder="Pega aquí el token / URL secreta" style="flex:1" class="cred"><button class="prim bConectar">Conectar</button>${i.estado === "conectada" ? '<button class="peligro bDesc">Desconectar</button>' : ""}</div>` : ""}
+      ${i.id === "spotify" && i.estado !== "conectada" ? '<button class="prim bSp" style="margin-top:6px">Conectar Spotify</button>' : ""}`;
+    d.querySelector(".interruptor").onchange = e => { api.integracion_ajuste(i.id, e.target.checked, null).then(cargarInteg); };
+    d.querySelectorAll("input[data-p]").forEach(c => c.onchange = () => api.integracion_ajuste(i.id, null, [...d.querySelectorAll("input[data-p]:checked")].map(x => x.dataset.p)));
+    const bc = d.querySelector(".bConectar");
+    if (bc) bc.onclick = async () => { const v = d.querySelector(".cred").value.trim(); if (!v) return;
+      const campos = {}; d.querySelectorAll("input[data-campo]").forEach(x => campos[x.dataset.campo] = x.value.trim());
+      const r = await api.integracion_credencial(i.id, v, campos); if (r.error) notificar("No conectado", r.error, "errores", "alta", 6); cargarInteg(); };
+    const bd = d.querySelector(".bDesc"); if (bd) bd.onclick = async () => { await api.integracion_desconectar(i.id); cargarInteg(); };
+    const bs = d.querySelector(".bSp"); if (bs) bs.onclick = () => api.conectar_spotify();
+    cont.appendChild(d);
+  }
+}
+
+/* ---------------- modos ---------------- */
+async function cargarModos(){
+  const l = await api.modos(); const cont = $("#listaModos"); cont.innerHTML = "";
+  for (const m of l){
+    const d = document.createElement("div"); d.className = "tarjeta modo" + (m.activo ? " activo" : "");
+    const a = m.ajustes;
+    d.innerHTML = `<span class="ico">${esc(m.icono)}</span><b>${esc(m.nombre)}</b>${m.activo ? ' <span class="etq activo">activo</span>' : ""}
+      <div class="meta" style="margin:6px 0">${esc(m.descripcion)}</div>
+      <div class="meta">Pasos: ${a.pasos} · Refresco: ${a.refresco_panel_s} s · Animaciones: ${a.animaciones ? "sí" : "no"} · Supervisión: ${a.supervision ? "permitida" : "no"} · Avisos desde: ${a.notif_minima}${a.liberar_gpu ? " · Libera la gráfica" : ""}${a.seguridad ? " · Vigila la seguridad" : ""}</div>`;
+    d.onclick = async () => { await api.cambiar_modo(m.id); cargarModos(); };
+    cont.appendChild(d);
+  }
+}
+
+/* ---------------- monitor ---------------- */
+function medidor(titulo, valor, pct, extra){ return `<div class="tarjeta"><div class="meta">${titulo}</div><div class="big">${valor}</div>${pct != null ? `<div class="medidor"><i style="width:${Math.min(100, pct)}%"></i></div>` : ""}<div class="meta">${extra || ""}</div></div>`; }
+async function cargarMonitor(){
+  const m = await api.monitor(); const a = m.ahora;
+  if (a){
+    const g = a.gpu, b = a.bateria;
+    const ci = a.cpu_info || {};
+    const extraCpu = [ci.ghz ? ci.ghz + " GHz" : "", ci.nucleos ? ci.nucleos + " núcleos / " + ci.hilos + " hilos" : "", ci.temp != null ? ci.temp + " °C" : "temperatura: mírala en NitroSense"].filter(Boolean).join(" · ")
+      + (ci.top && ci.top.length ? "<br>Más uso: " + ci.top.map(p => esc(p.nombre) + " " + p.cpu + " %").join(", ") : "");
+    const extraRam = a.ram_total_gb ? `${a.ram_usada_gb} de ${a.ram_total_gb} GB · ${a.ram >= 90 ? "muy alta: cierra algo" : a.ram >= 80 ? "alta" : "normal"}` : "";
+    $("#medidores").innerHTML = medidor("CPU del sistema", a.cpu + " %", a.cpu, extraCpu) + medidor("RAM del sistema", a.ram + " %", a.ram, extraRam) +
+      (g ? medidor("Gráfica", g.uso + " %", g.uso, `VRAM ${g.vram_mb} / ${g.vram_total_mb} MB · ${g.temp} °C`) : medidor("Gráfica", "—", null, "nvidia-smi no disponible")) +
+      (b ? medidor("Batería", b.porcentaje + " %", b.porcentaje, b.enchufado ? "Enchufado" : "Con batería") : "") +
+      medidor("Wiko · CPU", a.cpu_wiko + " %", a.cpu_wiko * 4, "de todo el procesador") + medidor("Wiko · RAM", a.ram_wiko_mb + " MB", a.ram_wiko_mb / 20, "incluida la ventana");
+  }
+  const r = m.resumen;
+  $("#resumenConsumo").innerHTML = r.aviso ? `<span class="dim">${esc(r.aviso)}</span>` :
+    `<div>Media CPU <b>${r.cpu_wiko_media} %</b> (máx. ${r.cpu_wiko_max} %) · Media RAM <b>${r.ram_wiko_media_mb} MB</b> (máx. ${r.ram_wiko_max_mb} MB) · ${r.muestras} medidas</div>
+     <table style="margin-top:8px"><tr><th>Modo</th><th>CPU media</th><th>RAM media</th><th>Medidas</th></tr>${Object.entries(r.por_modo).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${v.cpu_wiko} %</td><td>${v.ram_wiko_mb} MB</td><td>${v.muestras}</td></tr>`).join("")}</table>`;
+  $("#tablaModulos").innerHTML = "<tr><th>Módulo</th><th>Estado</th><th>Consumo</th><th>Dependencias</th><th>Permisos</th><th>Errores</th><th>ON</th></tr>" +
+    m.modulos.map(x => `<tr><td><b>${esc(x.nombre)}</b><div class="meta">${esc(x.descripcion)}</div></td><td><span class="etq ${esc(x.estado.split(" ")[0])}">${esc(x.estado)}</span></td>
+      <td>${esc(x.consumo)}${x.medido ? ' <span class="ok" title="medido">●</span>' : ""}</td><td class="meta">${esc(x.dependencias.join(", ") || "—")}</td><td class="meta">${esc(x.permisos.join(", "))}</td>
+      <td class="meta">${x.errores.map(e => esc(e[0] + " " + e[1])).join("<br>") || "—"}</td><td><input type="checkbox" class="interruptor" data-id="${x.id}" ${x.activo ? "checked" : ""}></td></tr>`).join("");
+  $$("#tablaModulos input[data-id]").forEach(c => c.onchange = () => api.modulo(c.dataset.id, c.checked));
+}
+
+/* ---------------- configuración ---------------- */
+let A = {};
+function aplicarVisual(){
+  document.body.className = document.body.className.replace(/tema-\w+/g, "").trim();
+  if (A.tema && A.tema !== "cian") document.body.classList.add("tema-" + A.tema);
+  document.documentElement.style.setProperty("--glow", (A.efectos ?? 70) / 100);
+  document.documentElement.style.setProperty("--zoom", (A.tamano ?? 100) / 100);
+}
+async function cargarConfig(){
+  const s = await api.estado_inicial(); A = s.ajustes;
+  $$("[data-aj]").forEach(c => c.checked = !!A[c.dataset.aj]);
+  $("#aCerebro").value = s.cerebro; $("#infoLocal").textContent = s.local ? "Local: " + s.local : "Local: Ollama no detectado";
+  $("#aVozGemini").checked = s.voz_gemini; $("#aNivel").value = s.nivel_voz; infoNivel();
+  $("#aVol").value = A.volumen_voz; $("#vVol").textContent = A.volumen_voz + " %";
+  const vel = parseInt(A.velocidad_voz) || 0; $("#aVel").value = vel; $("#vVel").textContent = (vel > 0 ? "+" : "") + vel + " %";
+  $("#aTema").value = A.tema; $("#aEfectos").value = A.efectos; $("#aOpa").value = A.opacidad; $("#vOpa").textContent = A.opacidad + " %";
+  $("#aTam").value = A.tamano; $("#vTam").textContent = A.tamano + " %"; $("#aPos").value = A.posicion;
+  $("#aSup").value = A.supervision_intervalo_s; $("#vSup").textContent = A.supervision_intervalo_s + " s";
+  const mods = (await api.monitor()).modulos;
+  $$("[data-mod]").forEach(c => { const m = mods.find(x => x.id === c.dataset.mod); c.checked = !!(m && m.activo); });
+  $("#interruptoresMod").innerHTML = mods.map(x => `<div class="tarjeta fila"><div>${esc(x.nombre)}<small>${esc(x.descripcion)}</small></div><input type="checkbox" class="interruptor" data-id="${x.id}" ${x.activo ? "checked" : ""}></div>`).join("");
+  $$("#interruptoresMod input").forEach(c => c.onchange = () => { api.modulo(c.dataset.id, c.checked); cargarRapidos(); });
+  const n = await api.notif_conf(), c = n.conf;
+  $$("[data-nt]").forEach(x => x.checked = !!c[x.dataset.nt]);
+  $("#ntDesde").value = c.no_molestar_desde || ""; $("#ntHasta").value = c.no_molestar_hasta || ""; $("#ntPrio").value = c.prioridad_minima;
+  $("#ntDur").value = c.duracion_s; $("#vDur").textContent = c.duracion_s + " s";
+  $("#ntCats").innerHTML = Object.entries(n.categorias).map(([k, v]) => `<div class="fila"><div>${esc(v)}</div><input type="checkbox" class="interruptor" data-cat="${k}" ${c.categorias[k] ? "checked" : ""}></div>`).join("");
+  $$("#ntCats input").forEach(x => x.onchange = () => api.notif_ajustar({categorias: {[x.dataset.cat]: x.checked}}));
+}
+$$("[data-aj]").forEach(c => c.onchange = () => { A[c.dataset.aj] = c.checked; api.ajuste(c.dataset.aj, c.checked); });
+$$("[data-mod]").forEach(c => c.onchange = () => api.modulo(c.dataset.mod, c.checked));
+$$("[data-nt]").forEach(c => c.onchange = () => api.notif_ajustar({[c.dataset.nt]: c.checked}));
+$("#ntDesde").onchange = $("#ntHasta").onchange = () => api.notif_ajustar({no_molestar_desde: $("#ntDesde").value, no_molestar_hasta: $("#ntHasta").value});
+$("#ntPrio").onchange = e => api.notif_ajustar({prioridad_minima: e.target.value});
+$("#ntDur").oninput = e => $("#vDur").textContent = e.target.value + " s"; $("#ntDur").onchange = e => api.notif_ajustar({duracion_s: +e.target.value});
+$("#bProbarNotif").onclick = () => api.notif_probar();
+$("#aCerebro").onchange = e => api.ajuste("cerebro", e.target.value);
+$("#aVozGemini").onchange = e => api.ajuste("voz_gemini", e.target.checked);
+const NIVELES = {silencioso: "Solo escribe; no habla por su cuenta", discreto: "Voz solo para preguntas, respuestas y alertas", normal: "Conversación natural, sin excesos"};
+function infoNivel(){ $("#infoNivel").textContent = NIVELES[$("#aNivel").value]; }
+$("#aNivel").onchange = e => { infoNivel(); api.ajuste("nivel_voz", e.target.value); };
+$("#aVol").oninput = e => $("#vVol").textContent = e.target.value + " %"; $("#aVol").onchange = e => api.ajuste("volumen_voz", +e.target.value);
+$("#aVel").oninput = e => $("#vVel").textContent = (e.target.value > 0 ? "+" : "") + e.target.value + " %";
+$("#aVel").onchange = e => api.ajuste("velocidad_voz", (e.target.value >= 0 ? "+" : "") + e.target.value + "%");
+$("#aTema").onchange = e => { A.tema = e.target.value; aplicarVisual(); api.ajuste("tema", A.tema); };
+$("#aEfectos").onchange = e => { A.efectos = +e.target.value; aplicarVisual(); api.ajuste("efectos", A.efectos); };
+$("#aOpa").oninput = e => { $("#vOpa").textContent = e.target.value + " %"; api.opacidad(+e.target.value); }; $("#aOpa").onchange = e => api.ajuste("opacidad", +e.target.value);
+$("#aTam").oninput = e => $("#vTam").textContent = e.target.value + " %"; $("#aTam").onchange = e => { A.tamano = +e.target.value; aplicarVisual(); api.ajuste("tamano", A.tamano); };
+$("#aPos").onchange = e => api.ajuste("posicion", e.target.value);
+$("#aSup").oninput = e => $("#vSup").textContent = e.target.value + " s"; $("#aSup").onchange = e => api.ajuste("supervision_intervalo_s", +e.target.value);
+$("#bClave").onclick = () => { mostrarAviso(true); };
+$("#bConfig").onclick = () => api.abrir("config"); $("#bLog").onclick = () => api.abrir("registro");
+$("#bVoz").onclick = () => api.enviar("cambia de voz");
+$("#bProbarTono").onclick = () => api.enviar("di una frase en cada uno de tus tonos de voz: alegre, serio, tranquilo y urgente");
+const bBH = $("#bBorrarHist");
+bBH.onclick = async () => { if (bBH.dataset.seguro){ await api.borrar_historial(); bBH.textContent = "Borrado"; bBH.dataset.seguro = ""; }
+  else { bBH.dataset.seguro = 1; bBH.textContent = "¿Seguro? No se puede deshacer"; setTimeout(() => { if (bBH.dataset.seguro){ bBH.dataset.seguro = ""; bBH.textContent = "Borrar"; } }, 4000); } };
+
+/* ---------------- arranque ---------------- */
+window.addEventListener("pywebviewready", async () => {
+  api = window.pywebview.api;
+  const s = await api.estado_inicial(); A = s.ajustes;
+  $("#nombre").textContent = (s.nombre || "WIKO").toUpperCase();
+  aplicarVisual();
+  mostrarAviso(!s.gemini && !s.local);
+  for (const m of s.mensajes || []) agregar(m[0], m[1], m[2]);
+  for (const x of s.acciones || []) nuevaAccion(x[0], x[1], x[2]);
+  aplicarModo(s.modo, s.modo_ajustes || {});
+  estado(s.clase, s.estado);
+  cargarRapidos(); tareasCambiadas(); tick(); programar();
+});
+</script>
+</body>
+</html>

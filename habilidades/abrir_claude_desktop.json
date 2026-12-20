@@ -1,0 +1,28 @@
+{
+ "id": "abrir_claude_desktop",
+ "nombre": "Abrir Claude Desktop",
+ "descripcion": "Busca y abre la aplicación de escritorio de Claude en el sistema.",
+ "peticion_original": "Abrir la aplicación de escritorio de Claude buscando su ejecutable o acceso directo en el ordenador",
+ "parametros": [],
+ "pasos": [
+  {
+   "herramienta": "abrir_programa",
+   "args": {
+    "nombre": "Claude"
+   },
+   "explicacion": "Ejecuta la aplicación de escritorio de Claude buscando su acceso directo o ejecutable instalado en Windows."
+  }
+ ],
+ "estado": "activa",
+ "creada": "2026-12-20 12:55",
+ "historial": [],
+ "imposible": null,
+ "permisos": [
+  "abrir_programa"
+ ],
+ "sensibles": [],
+ "dependencias": [
+  "abrir_programa"
+ ],
+ "aprobada": "2026-12-20 12:56"
+}

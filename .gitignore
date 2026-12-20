@@ -1,0 +1,40 @@
+# --- Secretos y claves (NUNCA subir) ---
+secretos.dat
+spotify_token.json
+*.key
+.env
+
+# --- Datos personales ---
+config.json
+contactos.json
+recuerdos.json
+recordatorios.json
+historial.jsonl
+portapapeles.json
+aprendido.json
+automatizaciones.json
+iniciativa.json
+ultimo_archivo.json
+avisos_ubu.json
+novedades_ubu.json
+apps_inicio.json
+cosas_por_aprender.txt
+notas.txt
+ubu_cache/
+*.pdf
+
+# --- Índice del buscador ---
+indice.db
+indice.db-*
+
+# --- Logs y ejecución ---
+*.log
+wiko.pid
+
+# --- Entorno, modelos y copias ---
+venv/
+__pycache__/
+*.pyc
+modelo/
+whisper/
+copia_seguridad_*/

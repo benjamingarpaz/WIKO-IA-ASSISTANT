@@ -1,0 +1,157 @@
+WIKO 2 - tu asistente personal
+==============================
+
+PRIMERA VEZ
+1. Doble clic en actualizar.bat (instala las piezas nuevas; tarda poco porque Whisper ya está).
+2. Se abre la ventana de Wiko. Arriba sale un aviso para activar el cerebro de Gemini:
+   - Pulsa "Abrir Google AI Studio", inicia sesión con tu cuenta de Google y pulsa "Create API key".
+   - Copia la clave (empieza por AIza...) y pégala en la ventana de Wiko > Guardar clave.
+   La clave es gratis. Es secreta: no la compartas ni la pegues en chats.
+
+COMO SE USA
+- Di "Wiko" (o pulsa el boton del microfono, o Ctrl+Alt+W) y habla normal, como a una persona:
+    "abre Spotify y ponme algo de Myke Towers"
+    "quiero repasar lo de algebra relacional de bases"   -> abre el tema 3
+    "y el siguiente"                                   -> el tema 4
+    "imprimeme los apuntes de bases a doble cara"
+    "avisame en un cuarto de hora para sacar la ropa"
+    "que tengo esta semana en UBUVirtual?"
+    "abre el lol" / "abre valorant" / "abre la configuracion del bluetooth"
+    "que es una clave foranea?"  (te lo explica)
+    "como pongo el modo oscuro?"  -> te lo explica y te ofrece hacerlo el
+    "hazlo tu"                    -> toma el control del raton y lo hace
+    "que pone aqui?" / "ayudame con esto"  -> mira tu pantalla
+    "guardala en me gusta" / "añadela a mi playlist de gym" (la crea si no existe)
+    "que cancion es esta?"        -> la reconoce como Shazam (escucha 10 s)
+    "dile a mama por WhatsApp que llego a las 9"   -> lo deja escrito y PREGUNTA antes de enviar
+    "mandale un correo a mi profe de bases pidiendo tutoria"  -> igual, pregunta antes de enviar
+    "guarda a mama con el numero 612345678" / "el correo del profe es ..."  (agenda)
+    "apuntame el examen de bases el 15 de enero a las 10"  -> lo abre en tu Google Calendar, pulsas Guardar
+    "explicame el tema 3 de bases" / "hazme 5 preguntas tipo test del tema 2"  -> lee el PDF de verdad
+    "como ha quedado el Burgos?" / "que noticias hay hoy?"  -> busca en Google
+    "escribe: ..."   -> lo escribe donde tengas el cursor
+    "haz una captura" -> se guarda en Imagenes > Capturas Wiko ("abre mis capturas" para verlas)
+- Di "gracias" para terminar. "Para" detiene lo que este haciendo.
+
+LA VENTANA
+- Ves todo lo que dices y lo que responde.
+- Puedes escribirle en vez de hablar.
+- Si te entendio mal: pasa el raton por tu mensaje y pulsa el lapiz para corregirlo y reenviarlo.
+- Boton de pausa: deja de escuchar. Engranaje: ajustes (respuestas cortas, voz de Gemini, pausa al jugar...).
+- Al cerrar la ventana Wiko sigue en el icono junto al reloj. Para salir del todo: icono > Salir.
+
+MODO JUEGO
+- Si abres un juego (LoL, Valorant, GTA, Minecraft...), Wiko deja de escuchar solo y vuelve al cerrarlo.
+  Asi no gasta grafica ni oye tus partidas. Se puede quitar en Ajustes.
+
+CONTROL DEL ORDENADOR (cuando lo haga el)
+- Mueve el raton y escribe como una persona, mirando la pantalla.
+- Nunca escribe contraseñas, ni paga, ni borra archivos, ni envia mensajes: eso te lo deja a ti.
+- Para pararlo: di "para", pulsa Parar en la ventana o lleva el raton a la esquina de arriba a la izquierda.
+
+PANEL (la ventana)
+- Menu lateral: Inicio, Conversaciones, Automatizaciones, Memoria, Integraciones, Modos, Monitor, Configuracion.
+- Arriba: estado del micro, de la red, la IA que piensa, el modo y las tareas. ⛔ PARAR = parada de emergencia.
+- ▭ modo compacto, ⛶ pantalla completa, "Ocultar panel" lo apaga del todo (vuelve desde el icono del reloj).
+- Tema, efectos, opacidad, tamano, posicion y animaciones en Configuracion > Visual.
+
+PARADA DE EMERGENCIA:  boton ⛔ PARAR, Ctrl+Alt+Q, icono del reloj, o di "para todo".
+    Para la voz, el control del raton, las tareas autonomas, las confirmaciones y la supervision.
+
+MODOS (Modos, o di "pon el modo gaming / desarrollador / investigador / autonomo / seguridad / administrador")
+- Gaming: sin animaciones, panel cada 15 s, sin supervision, solo avisos importantes y Whisper libera la grafica.
+- Con bateria (si "Ahorro con bateria" esta activo): menos refresco, sin animaciones ni supervision.
+
+TAREAS AUTONOMAS (Automatizaciones)
+    "investiga el deficit de G6PD, contrasta fuentes y hazme un informe"  -> Documentos > Wiko > Informes
+    "pausa la tarea" / "sigue" / "cancela la tarea" / "que tareas hay?"
+    Corren en segundo plano, con prioridad baja, limite de 10 min y registro de cada paso.
+
+COMO HABLA (Configuracion > Voz > Nivel de voz, o di "modo silencioso / discreto / normal")
+- Silencioso: solo escribe en la ventana. Discreto (por defecto): voz para preguntas, respuestas y alertas; lo
+  rutinario es un ding. Normal: conversacion natural, sin excesos.
+- Se calla si le hablas encima (mejor con cascos). Ctrl+Alt+W tambien le corta.
+- En una llamada (Discord, Teams...) no suena nada; con musica o video, los avisos que no pediste van por escrito.
+- Respuestas largas: dice lo esencial y deja el resto en la ventana. Los avisos parecidos se agrupan en uno.
+
+VOZ:  tono segun la situacion (alegre, serio, urgente, tranquilo...), volumen y velocidad en Configuracion > Voz.
+    "silencio total" = responde solo por escrito; "vuelve a hablar" para reactivarla. 🔊 arriba hace lo mismo.
+
+NOTIFICACIONES: categorias, prioridad minima, sonido, duracion, no molestar (y horario) en Configuracion.
+
+SUPERVISION DE PANTALLA (apagada por defecto): "activa la supervision de pantalla cada 60 segundos".
+    Solo analiza si la pantalla cambia; no guarda capturas; se para jugando y con bateria.
+
+INTEGRACIONES: GitHub, Home Assistant y Discord se conectan pegando su token en Integraciones.
+    Se guardan cifrados (DPAPI de Windows), como tu clave de Gemini (ya no esta en config.json).
+
+MONITOR: consumo REAL de Wiko (CPU, RAM, cada modo) medido cada 30 s, CPU/RAM/grafica/bateria
+    y todos los modulos con su estado, consumo, permisos, errores e interruptor ON/OFF.
+
+UNIVERSIDAD (UBUVirtual + guias docentes)
+    "cuanto llevo en bases?" / "que necesito en el examen de bioestadistica para aprobar?"
+    "si saco un 6 en practicas, que nota final tengo?" / "quiero un 8 en genetica, que me hace falta?"
+    "quien da EDA y que entra?" / "que pasa si suspendo la teoria?" / "que notas tengo en todo?"
+    "que me han puesto en la prueba de bioestadistica?" (notas publicadas en PDF, Excel o avisos)
+  -> mira tus notas del calificador Y las de los archivos que suben los profesores (PDF, Excel, Word,
+     imagenes, avisos del tablon y tu carpeta de la uni), lee la guia docente oficial (se descarga y se guarda en ubu_cache) y calcula exacto,
+     incluidas las notas minimas de cada parte y las escalas raras ("sobre 3 puntos").
+     Privacidad: de las listas con texto solo se envia a Gemini TU linea, nunca la de tus companeros. Necesita haber iniciado sesion una vez con el conector de UBUVirtual.
+
+EQUIPO DE AGENTES (menu Equipo de agentes)
+    "que el programador revise mi proyecto Java" / "que el tecnico mire por que va lento el portatil"
+    Programador, investigador, analista, tecnico y asistente: solo existen mientras trabajan; Wiko une el resultado.
+
+AUTOMATIZACIONES (menu Automatizaciones)
+    "todos los domingos a las 21:00 haz una copia de mis proyectos" / "cuando termine una descarga, organizala"
+    "cuando abra Eclipse abre mi proyecto" / "cada dia a las 8 dime que tengo pendiente"
+    Un solo planificador dormido; en modo gaming solo corren las marcadas como esenciales.
+
+HABILIDADES (menu Habilidades)
+    "aprende a organizar mis descargas por tipo" -> la disena, la prueba en seco, te la ensena y la guarda si dices si.
+    Solo usa herramientas de Wiko (nada de codigo nuevo) y nunca amplia sus permisos. Exportar / importar / duplicar.
+
+INICIATIVA (menu Iniciativa, nivel 0-3)
+    0 nada · 1 solo problemas importantes · 2 sugerencias · 3 deja la accion preparada para que digas "si".
+    Aprende: si rechazas varias veces un tipo de sugerencia, deja de hacerla.
+
+PORTAPAPELES (menu Portapapeles)
+    "recupera el ultimo codigo que copie" / "busca el enlace que copie ayer" / "resume lo que tengo copiado"
+    No guarda contrasenas, tarjetas, IBAN, DNI, claves ni lo de gestores de contrasenas. Se puede vaciar.
+
+BUSCADOR (menu Buscador)
+    "busca el PDF que habla de G6PD" / "encuentra mis proyectos Java" / "el ultimo informe que guarde"
+    Indice de Escritorio, Documentos, Descargas y la carpeta de la uni; se actualiza cuando hay cambios.
+
+CONTROL DE WINDOWS
+    "que tengo abierto?" / "cambia a Chrome" / "minimiza Spotify" / "maximiza Word" / "ensename el escritorio"
+    "que programa gasta mas RAM?" / "fuerza el cierre del Discord" (pregunta antes)
+    "crea una carpeta Erasmus en documentos" / "copia apuntes.pdf del escritorio a uni/BD"
+    "renombra borrador.txt a notas" / "mueve ... a ..." y "borra ..." (preguntan antes; borrar va a la Papelera)
+    "pulsa control S" / "pon el volumen al 30"
+    "abre Eclipse, busca mi proyecto Java y preparalo"  -> lo hace por pasos y comprueba cada uno
+
+MEMORIA (boton 🧠 de la ventana para verla, corregirla o borrarla)
+    "acuerdate de que el seminario de genetica lo hago con Beñat"
+    "tengo que entregar la practica de SQL el viernes"  -> lo apunta como tarea
+    "ya la entregue" / "que tengo pendiente?" / "olvida lo del seminario" (pregunta antes)
+    "que te dije la semana pasada de las becas?"  -> busca en lo que le has dicho antes
+
+CEREBRO / MODELOS (⚙ Ajustes > Cerebro)
+- Automatico: Gemini; si no hay cupo o internet, usa un modelo local si tienes Ollama.
+- Solo Gemini, o Local (Ollama): gratis y sin internet. Para el local: instala https://ollama.com
+  y en una terminal ejecuta:  ollama pull qwen3:8b   (Wiko lo detecta solo)
+- En config.json puedes fijar modelos: gemini_modelo (ordenes), gemini_modelo_vision (pantalla),
+  gemini_modelo_estudio (PDFs), modelo_local, pasos_maximos (pasos por tarea, 5).
+  Mirar la pantalla, leer PDFs, buscar en Google y reconocer canciones siguen usando Gemini.
+
+SPOTIFY: PERMISO NUEVO (una sola vez)
+- Para guardar canciones en Me gusta y en playlists, di una vez "conecta Spotify" y pulsa Aceptar.
+
+SIN INTERNET O SIN CUPO
+- Si Gemini no responde (sin internet o cupo gratis agotado), Wiko sigue con las ordenes basicas de siempre.
+
+PRIVACIDAD
+- Lo que dices se transcribe en tu portatil (Whisper). Solo se envia a Gemini lo que te diriges a Wiko.
+- Con la clave gratuita, Google puede usar esas peticiones para mejorar sus productos.
+- El registro ya no guarda lo que hablas cuando no te diriges a Wiko.
