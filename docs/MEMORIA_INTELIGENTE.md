@@ -13,7 +13,7 @@ La memoria avanzada se añade como capa local independiente; no reemplaza `memor
 - Gestión programática: guardar, buscar, editar, borrar, estadísticas y consolidar.
 
 ## Privacidad y configuración
-La base `memoria_inteligente.sqlite3` se crea localmente y está excluida de Git. La captura automática se puede desactivar en `config.json` con `"memoria_inteligente_auto": false`. No se envían recuerdos a servicios externos para indexarlos; solo se incorpora a la petición el contexto recuperado.
+La base `memoria_inteligente.sqlite3` se crea localmente y está excluida de Git. La captura automática se puede desactivar en `config.json` con `"memoria_inteligente_auto": false`. No se generan embeddings remotos ni se envían recuerdos a terceros para indexarlos. El subconjunto recuperado sí se incorpora a la petición del modelo activo para responder.
 
 El filtro evita guardar textos que parecen contener claves API, contraseñas, tokens o claves privadas, pero no es infalible. No guardes deliberadamente secretos en la memoria.
 
