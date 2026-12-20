@@ -12,6 +12,7 @@ import heapq
 import json
 import threading
 import time
+from functools import wraps
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -28,6 +29,15 @@ def _log(m):
         log(m)
     except Exception:
         pass
+
+
+def _protegido(fn):
+    """Serializa el acceso al estado compartido del planificador."""
+    @wraps(fn)
+    def dentro(self, *args, **kwargs):
+        with self.lock:
+            return fn(self, *args, **kwargs)
+    return dentro
 
 
 def proxima(disp, desde=None):
@@ -60,8 +70,9 @@ class Planificador:
     def __init__(self, asistente):
         self.a = asistente
         self.items = []
-        self.cola = []                    # (momento, id)
-        self.cond = threading.Condition()
+        self.cola = []                    # (momento, id, versión)
+        self.lock = threading.RLock()
+        self.cond = threading.Condition(self.lock)
         self.en_marcha = set()
         self.parar = False
         self.hilo = None
@@ -71,9 +82,14 @@ class Planificador:
             self.items = []
 
     # ---------------------------------------------------------------- almacenamiento
+    @_protegido
     def _guardar(self):
-        ARCHIVO.write_text(json.dumps(self.items, ensure_ascii=False, indent=1), encoding="utf-8")
+        # Escritura atómica: un cierre inesperado no deja el JSON a medias.
+        tmp = ARCHIVO.with_suffix(".tmp")
+        tmp.write_text(json.dumps(self.items, ensure_ascii=False, indent=1), encoding="utf-8")
+        tmp.replace(ARCHIVO)
 
+    @_protegido
     def obtener(self, id_o_nombre):
         for x in self.items:
             if str(x["id"]) == str(id_o_nombre) or x["nombre"].lower() == str(id_o_nombre).lower():
@@ -83,6 +99,7 @@ class Planificador:
                 return x
         return None
 
+    @_protegido
     def crear(self, nombre, disparador, accion, descripcion="", condiciones=None, prioridad="normal"):
         if disparador.get("tipo") not in DISPARADORES:
             raise ValueError(f"disparador no válido: {disparador.get('tipo')}")
@@ -98,6 +115,7 @@ class Planificador:
         self._guardar()
         return a
 
+    @_protegido
     def cambiar_estado(self, id_, estado):
         a = self.obtener(id_)
         if not a:
@@ -108,6 +126,7 @@ class Planificador:
         self._guardar()
         return a
 
+    @_protegido
     def eliminar(self, id_):
         a = self.obtener(id_)
         if a:
@@ -115,6 +134,7 @@ class Planificador:
             self._guardar()
         return a
 
+    @_protegido
     def modificar(self, id_, **cambios):
         a = self.obtener(id_)
         if not a:
@@ -127,6 +147,7 @@ class Planificador:
         return a
 
     # ---------------------------------------------------------------- planificador único
+    @_protegido
     def _programar(self, a):
         if a["estado"] != "activa" or a["disparador"].get("tipo") not in ("hora", "fecha", "intervalo"):
             a["proxima"] = None
@@ -140,7 +161,12 @@ class Planificador:
                 self.cond.notify()
 
     def iniciar(self):
-        for a in self.items:
+        with self.lock:
+            if self.hilo and self.hilo.is_alive():
+                return
+            self.parar = False
+            items = list(self.items)
+        for a in items:
             self._programar(a)
         self._guardar()
         bus = getattr(self.a, "bus", None)
@@ -175,6 +201,7 @@ class Planificador:
                 self._programar(a)
             self._guardar()
 
+    @_protegido
     def _evento(self, evento, **datos):
         for a in list(self.items):
             d = a["disparador"]
@@ -193,6 +220,7 @@ class Planificador:
             self._lanzar(a, evento, datos)
 
     # ---------------------------------------------------------------- ejecución
+    @_protegido
     def _condiciones_ok(self, a):
         c = a.get("condiciones") or {}
         modo = self.a.modos.actual if getattr(self.a, "modos", None) else "normal"
@@ -210,6 +238,7 @@ class Planificador:
             raise LookupError("no encuentro esa automatización")
         return self._lanzar(a, "manual", forzar=True)
 
+    @_protegido
     def _lanzar(self, a, motivo, datos=None, forzar=False):
         ok, por_que = self._condiciones_ok(a)
         if not ok and not forzar:
@@ -218,8 +247,16 @@ class Planificador:
         if a["id"] in self.en_marcha:
             self._anotar(a, motivo, "omitida", "ya se estaba ejecutando")
             return {"omitida": "ya se estaba ejecutando"}
+        if len(self.en_marcha) >= 3:
+            self._anotar(a, motivo, "omitida", "límite de 3 automatizaciones simultáneas")
+            return {"omitida": "límite de ejecuciones simultáneas"}
         self.en_marcha.add(a["id"])
-        threading.Thread(target=self._correr, args=(a, motivo, datos or {}), daemon=True).start()
+        hilo = threading.Thread(target=self._correr, args=(a, motivo, datos or {}), daemon=True, name=f"auto-{a['id']}")
+        try:
+            hilo.start()
+        except Exception:
+            self.en_marcha.discard(a["id"])
+            raise
         return {"lanzada": a["nombre"]}
 
     def _correr(self, a, motivo, datos):
@@ -258,12 +295,14 @@ class Planificador:
             if n:
                 n.notificar("Automatización con error", f"{a['nombre']}: {str(e)[:120]}", "errores", "alta")
         finally:
-            self.en_marcha.discard(a["id"])
-            self._guardar()
+            with self.lock:
+                self.en_marcha.discard(a["id"])
+                self._guardar()
             bus = getattr(self.a, "bus", None)
             if bus:
                 bus.emitir("automatizacion_terminada", id=a["id"], nombre=a["nombre"])
 
+    @_protegido
     def _anotar(self, a, motivo, resultado, detalle="", segundos=0.0):
         a.setdefault("historial", []).append({"fecha": datetime.now().strftime("%d/%m %H:%M"), "motivo": motivo,
                                               "resultado": resultado, "detalle": detalle, "segundos": round(segundos, 1)})
@@ -271,6 +310,7 @@ class Planificador:
         a["ultima"] = a["historial"][-1]["fecha"]
         _log(f"automatización «{a['nombre']}» ({motivo}): {resultado} {detalle}")
 
+    @_protegido
     def resumen(self):
         return [{"id": a["id"], "nombre": a["nombre"], "estado": a["estado"], "disparador": a["disparador"], "accion": a["accion"],
                  "prioridad": a.get("prioridad"), "proxima": a.get("proxima"), "ultima": a.get("ultima"),
