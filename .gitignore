@@ -38,3 +38,7 @@ __pycache__/
 modelo/
 whisper/
 copia_seguridad_*/
+
+# Memoria local: contiene datos personales y nunca debe subirse
+memoria_inteligente.sqlite3
+memoria_inteligente.sqlite3-*

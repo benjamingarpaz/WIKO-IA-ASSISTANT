@@ -163,9 +163,15 @@ class Cerebro:
         self.agente = None
         from ia_local import Ollama
         from memoria import Recuerdos
+        from memoria_inteligente import MemoriaInteligente
 
         self.local = Ollama(cfg)
         self.recuerdos = Recuerdos()
+        self.memoria_inteligente = MemoriaInteligente(config=cfg)
+        try:
+            self.memoria_inteligente.consolidar()
+        except Exception as e:
+            _log(f"memoria inteligente: no se pudo consolidar al iniciar ({e})")
         self.ultimo_proveedor = None
         self.cancelado = threading.Event()
         self.conexion = "en espera"
@@ -265,6 +271,20 @@ class Cerebro:
         memoria = ""
         if aprendido:
             memoria = "Órdenes que te ha enseñado: " + "; ".join(f"'{k}' = {', '.join(v)}" for k, v in list(aprendido.items())[:15]) + "."
+        try:
+            ultimo_mensaje = self.historial[-1].get("parts", [{}])[0].get("text", "") if self.historial else ""
+            # Sincroniza solo los recuerdos JSON relevantes, manteniendo compatibilidad con el sistema anterior.
+            equivalencias = {"preferencia": "personal", "proyecto": "proyecto", "decision": "semantica",
+                             "persona": "personal", "tarea": "procedimental", "dato": "semantica"}
+            for recuerdo in self.recuerdos.buscar(ultimo_mensaje, maximo=6):
+                self.memoria_inteligente.guardar(recuerdo["texto"],
+                    tipo=equivalencias.get(recuerdo.get("categoria"), "semantica"),
+                    importancia=4, origen="recuerdos_json")
+            contexto = self.memoria_inteligente.contexto(ultimo_mensaje, limite=6, max_caracteres=1800)
+            if contexto:
+                memoria += ("\n" if memoria else "") + "MEMORIA INTELIGENTE RELEVANTE (usar solo si ayuda):\n" + contexto
+        except Exception as e:
+            _log(f"memoria inteligente: fallo al recuperar contexto ({e})")
         return SISTEMA.format(
             nombre=self.cfg.get("nombre", "Wiko"), trato=self.cfg.get("tratamiento", "señor"),
             asignaturas=", ".join(self.asignaturas), ahora=datetime.now().strftime("%A %d/%m/%Y %H:%M"),
@@ -357,6 +377,10 @@ class Cerebro:
                     if texto_resp and not IGNORAR.search(texto_resp) and texto_resp.lower().strip(" .!") not in ("hecho", "listo", "ok"):
                         if not alguno_hablo or "?" in texto_resp:
                             self.decir(texto_resp)
+                    try:
+                        self.memoria_inteligente.observar_interaccion(texto, texto_resp)
+                    except Exception as e:
+                        _log(f"memoria inteligente: no se pudo guardar episodio ({e})")
                     _log(f"respuesta en {time.time() - t_inicio:.1f}s ({paso + 1} paso{'s' if paso else ''})")
                     return True
 

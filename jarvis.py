@@ -1429,8 +1429,13 @@ class Asistente:
         if self.bus:
             self.iniciativa.conectar(self.bus)
         if self.monitor:
-            self.monitor.al_medir = [self.iniciativa.muestra]
-            self.monitor.al_top = self.iniciativa.cpu_procesos
+            # Conserva cualquier consumidor previo del monitor y añade la iniciativa.
+            callbacks = list(getattr(self.monitor, "al_medir", []))
+            callback_iniciativa = self.iniciativa._proteger_evento("monitor", self.iniciativa.muestra)
+            callbacks.append(callback_iniciativa)
+            self.monitor.al_medir = callbacks
+            self.monitor.al_top = self.iniciativa._proteger_evento("monitor_cpu", self.iniciativa.cpu_procesos)
+            self.iniciativa.monitor_conectado = True
 
     def arrancar_segundo_plano(self):
         """Lo que funciona por eventos se pone en marcha aquí (todo duerme hasta que Windows avisa)."""
@@ -1495,6 +1500,9 @@ class Asistente:
                 self.automatizaciones.detener()
         elif mid == "buscador" and self.buscador:
             (self.buscador.pausa.clear if activo else self.buscador.pausa.set)()
+        elif mid == "iniciativa" and self.iniciativa and activo:
+            # Si se activa en caliente, no esperar al siguiente reinicio para revisar pendientes.
+            threading.Thread(target=self.iniciativa.revision_diaria, daemon=True).start()
         self.gestor.marcar(mid, "activo" if activo else "desactivado")
 
     def aplicar_modo(self, modo, aj):
