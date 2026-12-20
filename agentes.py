@@ -8,6 +8,7 @@
   y da UNA respuesta.
 - Se ejecuta como tarea del motor (segundo plano, prioridad baja, pausa/cancelación, límites y registro)."""
 import json
+import threading
 from concurrent.futures import ThreadPoolExecutor
 
 AGENTES = {
@@ -56,8 +57,10 @@ def _texto(r):
 class Equipo:
     def __init__(self, asistente):
         self.a = asistente
-        self.activos = {}  # agente -> tarea (para el panel)
+        self.activos = {}  # agente -> tarea visible en el panel
         self.historial = []
+        self._lock = threading.RLock()
+        self._activos_contador = {}
 
     def _decl(self, nombres):
         from cerebro import declaraciones
@@ -69,7 +72,9 @@ class Equipo:
         """Un agente trabaja hasta terminar su encargo. Recibe solo el encargo y el contexto necesario."""
         info = AGENTES[agente]
         c = self.a.cerebro
-        self.activos[agente] = encargo[:80]
+        with self._lock:
+            self._activos_contador[agente] = self._activos_contador.get(agente, 0) + 1
+            self.activos[agente] = encargo[:80]
         try:
             sistema = (info["rol"] + f"\nFecha: {__import__('datetime').datetime.now():%d/%m/%Y %H:%M}. Responde en español de España. "
                        "Trabaja con las herramientas, comprueba resultados y termina con un informe breve y concreto para el coordinador.")
@@ -107,11 +112,18 @@ class Equipo:
                 historia.append({"role": "user", "parts": resp})
             return "No he terminado dentro del límite de pasos."
         finally:
-            self.activos.pop(agente, None)
+            with self._lock:
+                restantes = self._activos_contador.get(agente, 1) - 1
+                if restantes > 0:
+                    self._activos_contador[agente] = restantes
+                else:
+                    self._activos_contador.pop(agente, None)
+                    self.activos.pop(agente, None)
 
     def trabajar(self, objetivo, agentes, modo="cadena", tarea=None):
         """Coordina: un agente, varios en cadena o en paralelo, y una revisión final que da una sola respuesta."""
-        agentes = [x for x in agentes if x in AGENTES][:3] or ["asistente"]
+        # No ejecutar dos veces al mismo especialista dentro de una única colaboración.
+        agentes = list(dict.fromkeys(x for x in agentes if x in AGENTES))[:3] or ["asistente"]
         if tarea:
             tarea.plan = [f"{AGENTES[x]['nombre']}" for x in agentes] + (["Revisión del coordinador"] if len(agentes) > 1 else [])
         informes = {}
@@ -139,6 +151,7 @@ class Equipo:
                 "(di cuál es más fiable y por qué si importa) y da UNA respuesta final clara y breve en español para Benjamin."}]}],
                 "generationConfig": {"temperature": 0.2, "maxOutputTokens": 1500}}, "ordenes")
             final = _texto(r)
-        self.historial.append({"objetivo": objetivo[:120], "agentes": agentes, "modo": modo})
-        self.historial = self.historial[-30:]
+        with self._lock:
+            self.historial.append({"objetivo": objetivo[:120], "agentes": agentes, "modo": modo})
+            self.historial = self.historial[-30:]
         return final, informes
