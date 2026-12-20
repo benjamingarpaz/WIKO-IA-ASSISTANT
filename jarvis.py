@@ -1431,10 +1431,10 @@ class Asistente:
         if self.monitor:
             # Conserva cualquier consumidor previo del monitor y añade la iniciativa.
             callbacks = list(getattr(self.monitor, "al_medir", []))
-            if self.iniciativa.muestra not in callbacks:
-                callbacks.append(self.iniciativa.muestra)
+            callback_iniciativa = self.iniciativa._proteger_evento("monitor", self.iniciativa.muestra)
+            callbacks.append(callback_iniciativa)
             self.monitor.al_medir = callbacks
-            self.monitor.al_top = self.iniciativa.cpu_procesos
+            self.monitor.al_top = self.iniciativa._proteger_evento("monitor_cpu", self.iniciativa.cpu_procesos)
             self.iniciativa.monitor_conectado = True
 
     def arrancar_segundo_plano(self):
