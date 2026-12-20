@@ -160,6 +160,7 @@ class Planificador:
                 heapq.heappush(self.cola, (t, a["id"], a["_v"]))
                 self.cond.notify()
 
+    @_protegido
     def iniciar(self):
         with self.lock:
             if self.hilo and self.hilo.is_alive():
@@ -190,16 +191,17 @@ class Planificador:
                 if self.parar:
                     return
                 momento, id_, version = heapq.heappop(self.cola)
-            a = self.obtener(id_)
-            if not a or a["estado"] != "activa" or a.get("_v") != version:
-                continue
-            self._lanzar(a, "programada")
-            if a["disparador"]["tipo"] == "fecha":
-                a["estado"] = "hecha"
-                a["proxima"] = None
-            else:
-                self._programar(a)
-            self._guardar()
+            with self.lock:
+                a = self.obtener(id_)
+                if not a or a["estado"] != "activa" or a.get("_v") != version:
+                    continue
+                self._lanzar(a, "programada")
+                if a["disparador"]["tipo"] == "fecha":
+                    a["estado"] = "hecha"
+                    a["proxima"] = None
+                else:
+                    self._programar(a)
+                self._guardar()
 
     @_protegido
     def _evento(self, evento, **datos):
