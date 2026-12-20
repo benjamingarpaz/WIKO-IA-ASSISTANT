@@ -6,6 +6,8 @@ import threading
 import time
 import unicodedata
 from datetime import datetime
+from collections import deque
+from functools import wraps
 from pathlib import Path
 
 DIR = Path(__file__).resolve().parent
@@ -13,6 +15,14 @@ ARCHIVO = DIR / "recuerdos.json"
 HISTORIAL = DIR / "historial.jsonl"
 CATEGORIAS = ["preferencia", "proyecto", "tarea", "decision", "persona", "dato"]
 _lock = threading.Lock()
+
+
+def _protegido(fn):
+    @wraps(fn)
+    def dentro(self, *args, **kwargs):
+        with self._lock:
+            return fn(self, *args, **kwargs)
+    return dentro
 
 
 def _norm(t):
@@ -23,13 +33,16 @@ def _norm(t):
 class Recuerdos:
     def __init__(self, archivo=ARCHIVO):
         self.archivo = Path(archivo)
+        self._lock = threading.RLock()
         self.items = []
         try:
             self.items = json.loads(self.archivo.read_text(encoding="utf-8-sig"))
         except Exception:
             self.items = []
 
+    @_protegido
     def _guardar(self):
+        # Serializa escrituras entre instancias y evita dejar el JSON incompleto.
         with _lock:
             tmp = self.archivo.with_suffix(".tmp")
             tmp.write_text(json.dumps(self.items, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -38,6 +51,7 @@ class Recuerdos:
     def _nuevo_id(self):
         return max([r["id"] for r in self.items] or [0]) + 1
 
+    @_protegido
     def recordar(self, texto, categoria="dato"):
         texto = texto.strip()
         if not texto:
@@ -55,6 +69,7 @@ class Recuerdos:
         self._guardar()
         return r
 
+    @_protegido
     def buscar(self, consulta="", categoria=None, maximo=12):
         palabras = [w for w in _norm(consulta).split() if len(w) > 2]
         res = []
@@ -68,12 +83,14 @@ class Recuerdos:
         res.sort(key=lambda x: (-x[0], -x[1]))
         return [r for _, _, r in res[:maximo]]
 
+    @_protegido
     def obtener(self, id_):
         for r in self.items:
             if r["id"] == int(id_):
                 return r
         return None
 
+    @_protegido
     def editar(self, id_, texto=None, categoria=None, hecho=None):
         r = self.obtener(id_)
         if not r:
@@ -88,6 +105,7 @@ class Recuerdos:
         self._guardar()
         return r
 
+    @_protegido
     def borrar(self, id_):
         r = self.obtener(id_)
         if not r:
@@ -96,6 +114,7 @@ class Recuerdos:
         self._guardar()
         return r
 
+    @_protegido
     def para_prompt(self, maximo=40):
         """Texto compacto para el sistema: preferencias y tareas pendientes primero."""
         orden = {"preferencia": 0, "tarea": 1, "proyecto": 2, "decision": 3, "persona": 4, "dato": 5}
@@ -111,7 +130,10 @@ def buscar_conversaciones(consulta, maximo=8, dias=90):
         return []
     limite = time.time() - dias * 86400
     res = []
-    for linea in HISTORIAL.read_text(encoding="utf-8", errors="ignore").splitlines()[-5000:]:
+    # Lee solo las últimas 5.000 líneas sin cargar todo el historial en RAM.
+    with HISTORIAL.open("r", encoding="utf-8", errors="ignore") as f:
+        lineas = deque(f, maxlen=5000)
+    for linea in lineas:
         try:
             e = json.loads(linea)
         except Exception:
