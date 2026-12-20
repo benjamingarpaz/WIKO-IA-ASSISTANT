@@ -138,7 +138,6 @@ class Iniciativa:
 
     def muestra(self, m):
         """La llama el monitor con cada medida (cada 30 s): no añade comprobaciones nuevas."""
-        self._registrar_actividad("monitor")
         if self.nivel < 1:
             return
         if m.get("ram", 0) >= 90:
@@ -299,6 +298,7 @@ class Iniciativa:
         return {"activo": activo, "nivel": self.nivel, "nivel_configurado": nivel_configurado,
                 "motivo_si_no_actua": motivo, "bus_conectado": self.bus_conectado,
                 "monitor_conectado": self.monitor_conectado,
+                "monitor_recibiendo": self.eventos_recibidos.get("monitor", 0) > 0,
                 "eventos_recibidos": dict(self.eventos_recibidos),
                 "ultima_actividad": self.ultima_actividad, "ultimo_error": self.ultimo_error,
                 "silenciados": [TIPOS[t][0] for t in self.datos["silenciados"] if t in TIPOS],
