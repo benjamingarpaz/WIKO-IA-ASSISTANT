@@ -229,7 +229,7 @@ def declaraciones(asignaturas):
            "esencial": B("true si debe hacerse también en modo gaming")}, ["nombre", "disparador"]),
         f("gestionar_automatizaciones", "Lista, pausa, reanuda, ejecuta ya, elimina (pide confirmación) o muestra el historial de las automatizaciones.",
           {"accion": S("Acción", enum=["listar", "pausar", "reanudar", "ejecutar", "eliminar", "historial"]), "nombre": S("Automatización")}, ["accion"]),
-        f("iniciativa", "Ajusta cuánta iniciativa tiene Wiko: 0 pasivo, 1 solo problemas importantes, 2 sugerencias, 3 prepara acciones.",
+        f("iniciativa", "Consulta el diagnóstico del centro de iniciativa o ajusta su nivel: 0 apagado, 1 solo problemas importantes, 2 sugerencias proactivas (predeterminado), 3 prepara acciones para aprobación. Devuelve si el módulo y sus eventos/monitor están conectados, actividad recibida y errores.",
           {"nivel": N("0 a 3"), "reiniciar_aprendizaje": B("true para olvidar qué sugerencias rechazó")}),
         f("apuntar_deseo", "Apunta algo que el usuario pidió y que todavía no sabes hacer, para aprenderlo más adelante.", {"peticion": S("Lo que pidió")}, ["peticion"]),
     ]
