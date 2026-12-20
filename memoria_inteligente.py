@@ -102,18 +102,21 @@ class MemoriaInteligente:
         with self._lock, self._conexion() as con:
             existente = con.execute("SELECT id FROM recuerdos WHERE huella=?", (huella,)).fetchone()
             if existente:
+                id_recuerdo = existente["id"]
                 con.execute("""UPDATE recuerdos SET actualizado=?, frecuencia=frecuencia+1,
                     importancia=max(importancia,?), confianza=max(confianza,?), estado='activo',
                     caduca=coalesce(?,caduca) WHERE id=?""",
-                    (ahora, importancia, confianza, caduca, existente["id"]))
-                return self.obtener(existente["id"])
-            cur = con.execute("""INSERT INTO recuerdos
-                (texto,normalizado,tipo,proyecto,etiquetas,importancia,confianza,origen,
-                 creado,actualizado,caduca,huella)
-                VALUES(?,?,?,?,?,?,?,?,?,?,?,?)""",
-                (texto, normalizado, tipo, proyecto, json.dumps(etiquetas, ensure_ascii=False),
-                 importancia, confianza, str(origen)[:40], ahora, ahora, caduca, huella))
-            return self.obtener(cur.lastrowid)
+                    (ahora, importancia, confianza, caduca, id_recuerdo))
+            else:
+                cur = con.execute("""INSERT INTO recuerdos
+                    (texto,normalizado,tipo,proyecto,etiquetas,importancia,confianza,origen,
+                     creado,actualizado,caduca,huella)
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?)""",
+                    (texto, normalizado, tipo, proyecto, json.dumps(etiquetas, ensure_ascii=False),
+                     importancia, confianza, str(origen)[:40], ahora, ahora, caduca, huella))
+                id_recuerdo = cur.lastrowid
+        # La consulta se hace después del commit para que también sea visible en otra conexión SQLite.
+        return self.obtener(id_recuerdo)
 
     def obtener(self, id_recuerdo):
         with self._lock, self._conexion() as con:
